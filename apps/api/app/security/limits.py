@@ -7,7 +7,7 @@ from app.domain.errors import ValidationFailed
 from app.domain.value_objects import Budget
 
 # Hard caps — a scan config cannot exceed these even if its Budget asks for more.
-HARD_MAX_ATTACK_CASES = 12
+HARD_MAX_ATTACK_CASES = 24
 HARD_MAX_ATTEMPTS_PER_ATTACK = 2
 HARD_MAX_MODEL_CALLS = 200
 HARD_MAX_TOTAL_TOKENS = 1_000_000

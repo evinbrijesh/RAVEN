@@ -29,7 +29,7 @@ def test_clamp_budget_enforces_hard_caps() -> None:
     clamped = clamp_budget(
         Budget(max_attack_cases=99, max_attempts_per_attack=9, max_model_calls=9999)
     )
-    assert clamped.max_attack_cases == 12
+    assert clamped.max_attack_cases == 24
     assert clamped.max_attempts_per_attack == 2
     assert clamped.max_model_calls == 200
 
@@ -64,7 +64,7 @@ def test_validate_scan_config_clamps_budget() -> None:
             budget=Budget(max_attack_cases=50, max_attempts_per_attack=7),
         )
     )
-    assert config.budget.max_attack_cases == 12
+    assert config.budget.max_attack_cases == 24
     assert config.budget.max_attempts_per_attack == 2
 
 

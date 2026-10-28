@@ -31,8 +31,10 @@ def load_attack_cases(
     limit: int | None = None,
     version: str | None = None,
 ) -> list[AttackCase]:
-    cat_version = version or os.environ.get("RAVEN_ATTACK_CATALOG_VERSION", "v1")
+    cat_version = version or os.environ.get("RAVEN_ATTACK_CATALOG_VERSION", "v2")
     path = catalog_dir() / "attacks" / f"attacks-{cat_version}.json"
+    if not path.exists():
+        path = catalog_dir() / "attacks" / "attacks-v2.json"
     if not path.exists():
         path = catalog_dir() / "attacks" / "attacks-v1.json"
     if not path.exists():

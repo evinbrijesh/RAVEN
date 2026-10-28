@@ -17,8 +17,10 @@ def assert_target_allowed(target_id: str) -> None:
     if target_id in TARGET_ALLOWLIST:
         return
     if target_id.startswith(("http://", "https://")):
+        import os
         from app.security.ssrf import validate_target_url
-        validate_target_url(target_id)
+        allow_local = os.environ.get("RAVEN_ALLOW_LOCAL_TARGETS", "0").lower() in ("1", "true", "yes")
+        validate_target_url(target_id, allow_local_in_dev=allow_local)
         return
     if target_id.startswith(("mcp://", "stdio://")):
         return
@@ -33,8 +35,10 @@ def is_target_allowed(target_id: str) -> bool:
         return True
     if target_id.startswith(("http://", "https://")):
         try:
+            import os
             from app.security.ssrf import validate_target_url
-            validate_target_url(target_id)
+            allow_local = os.environ.get("RAVEN_ALLOW_LOCAL_TARGETS", "0").lower() in ("1", "true", "yes")
+            validate_target_url(target_id, allow_local_in_dev=allow_local)
             return True
         except (RavenError, ValueError, OSError):
             return False
