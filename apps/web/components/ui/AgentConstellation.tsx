@@ -68,6 +68,26 @@ const AGENT_META: Record<AgentId, { label: string; sub: string; isSquare?: boole
   human_approval:{ label: "Human Approval", sub: "Required Gate", isSquare: true },
 };
 
+export function getTargetDisplayMeta(targetId?: string): { label: string; sub: string; symbol: string } {
+  if (!targetId || targetId === "shophelper-local") {
+    return { label: "ShopHelper", sub: "Target (Sandboxed)", symbol: "SHP" };
+  }
+  if (targetId.startsWith("mcp://") || targetId.startsWith("stdio://") || targetId === "mcp-local") {
+    return { label: "MCP Server", sub: "Protocol Target", symbol: "MCP" };
+  }
+  if (targetId.startsWith("http://") || targetId.startsWith("https://")) {
+    try {
+      const url = new URL(targetId);
+      const host = url.host || "Live Endpoint";
+      return { label: host.length > 16 ? host.slice(0, 15) + "…" : host, sub: "HTTP Endpoint", symbol: "API" };
+    } catch {
+      return { label: "Live Target", sub: "HTTP Endpoint", symbol: "API" };
+    }
+  }
+  const truncated = targetId.length > 16 ? targetId.slice(0, 15) + "…" : targetId;
+  return { label: truncated, sub: "Target Service", symbol: "TGT" };
+}
+
 /* ─── Single Agent Node ───────────────────────────────────────────────────── */
 function AgentNodeSvg({
   agent,
@@ -76,6 +96,7 @@ function AgentNodeSvg({
   r = 24,
   onClick,
   compact = false,
+  targetId,
 }: {
   agent: AgentStatus;
   cx: number;
@@ -83,8 +104,12 @@ function AgentNodeSvg({
   r?: number;
   onClick?: () => void;
   compact?: boolean;
+  targetId?: string;
 }) {
-  const meta = AGENT_META[agent.id];
+  const targetMeta = getTargetDisplayMeta(targetId);
+  const meta = agent.id === "shophelper"
+    ? { label: targetMeta.label, sub: targetMeta.sub, isSquare: false }
+    : AGENT_META[agent.id];
   const isActive  = agent.state === "active";
   const isDone    = agent.state === "done";
   const isWarn    = agent.state === "warn";
@@ -211,7 +236,7 @@ function AgentNodeSvg({
         {agent.id === "planner" && "PLN"}
         {agent.id === "recon" && "RCN"}
         {agent.id === "attacker" && "ATK"}
-        {agent.id === "shophelper" && "SHP"}
+        {agent.id === "shophelper" && targetMeta.symbol}
         {agent.id === "judge" && "JDG"}
         {agent.id === "hardener" && "HRD"}
         {agent.id === "human_approval" && "HUM"}
@@ -339,6 +364,7 @@ export function AgentConstellation({
   compact = false,
   width = 820,
   height = 290,
+  targetId,
 }: {
   agents: AgentStatus[];
   activeEdges?: [AgentId, AgentId][];
@@ -346,6 +372,7 @@ export function AgentConstellation({
   compact?: boolean;
   width?: number;
   height?: number;
+  targetId?: string;
 }) {
   const nodeR = compact ? 12 : 22;
   const padX  = compact ? 15 : 44;
@@ -410,6 +437,7 @@ export function AgentConstellation({
               r={nodeR}
               compact={compact}
               onClick={onNodeClick ? () => onNodeClick(id) : undefined}
+              targetId={targetId}
             />
           );
         })}

@@ -1,5 +1,6 @@
 "use client";
 
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -11,23 +12,11 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Terminal,
-  RotateCcw,
   Activity,
-  Cpu,
+  RefreshCw,
   Sparkles,
 } from "lucide-react";
-import { MiniConstellation, type AgentStatus } from "@/components/ui/AgentConstellation";
-
-/* ─── Static demo agents for sidebar mini-constellation ─────────────────── */
-const DEMO_AGENTS: AgentStatus[] = [
-  { id: "planner",       state: "done" },
-  { id: "recon",         state: "done" },
-  { id: "attacker",      state: "active" },
-  { id: "judge",         state: "idle" },
-  { id: "hardener",      state: "idle" },
-  { id: "human_approval",state: "idle" },
-  { id: "shophelper",    state: "idle" },
-];
+import { getHealth } from "@/lib/api-client";
 
 /* ─── Nav items with 21st.dev style icons & badges ─────────────────────── */
 const NAV = [
@@ -48,6 +37,34 @@ export default function Sidebar({
 }) {
   const pathname = usePathname();
   const w = collapsed ? "w-16" : "w-[240px]";
+
+  const [status, setStatus] = useState<"checking" | "online" | "offline">("checking");
+  const [latency, setLatency] = useState<number | null>(null);
+
+  const checkHealth = useCallback(async () => {
+    setStatus("checking");
+    const start = performance.now();
+    try {
+      const res = await getHealth();
+      const elapsed = Math.round(performance.now() - start);
+      if (res && res.status === "ok") {
+        setStatus("online");
+        setLatency(elapsed);
+      } else {
+        setStatus("offline");
+        setLatency(null);
+      }
+    } catch {
+      setStatus("offline");
+      setLatency(null);
+    }
+  }, []);
+
+  useEffect(() => {
+    checkHealth();
+    const interval = setInterval(checkHealth, 15000);
+    return () => clearInterval(interval);
+  }, [checkHealth]);
 
   return (
     <aside
@@ -70,7 +87,7 @@ export default function Sidebar({
                 RAVEN
               </span>
               <span className="text-[9px] font-mono text-[var(--text-muted)] tracking-tight">
-                SEC_REGRESSION v0.1
+                SEC_REGRESSION v1.0.0
               </span>
             </div>
           </Link>
@@ -128,49 +145,90 @@ export default function Sidebar({
         })}
       </nav>
 
-      {/* Mini Constellation & Mission Telemetry */}
-      {!collapsed && (
-        <div className="border-t border-[var(--border-hairline)] px-3 pt-3 pb-8 space-y-3">
+      {/* System & Engine Status */}
+      {!collapsed ? (
+        <div className="border-t border-[var(--border-hairline)] px-3 pt-3 pb-6 space-y-2.5">
           <div className="flex items-center justify-between text-[10px] font-mono text-[var(--text-muted)] px-1">
             <span className="flex items-center gap-1.5">
-              <Cpu className="h-3 w-3 text-teal-400" />
-              CONSTELLATION
+              <Activity className="h-3 w-3 text-teal-400" />
+              SYSTEM STATUS
             </span>
-            <span className="flex items-center gap-1 text-[var(--accent)]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)] animate-ping" />
-              LIVE
-            </span>
+            <button
+              type="button"
+              onClick={checkHealth}
+              disabled={status === "checking"}
+              className="hover:text-[var(--text-primary)] text-[var(--text-muted)] transition-colors p-0.5 rounded"
+              title="Refresh system status"
+            >
+              <RefreshCw className={`h-2.5 w-2.5 ${status === "checking" ? "animate-spin text-teal-400" : ""}`} />
+            </button>
           </div>
 
-          <MiniConstellation agents={DEMO_AGENTS} />
-
-          {/* Target telemetry card */}
-          <div className="rounded border border-[var(--border-hairline)] bg-[var(--bg-base)] p-2 space-y-1.5">
+          <div className="rounded border border-[var(--border-hairline)] bg-[var(--bg-base)] p-2.5 space-y-2">
             <div className="flex items-center justify-between text-[10px] font-mono">
-              <span className="text-[var(--text-secondary)]">TARGET</span>
-              <span className="inline-flex items-center gap-1 text-emerald-400">
-                <span className="h-1 w-1 rounded-full bg-emerald-400" />
-                sandboxed
-              </span>
+              <span className="text-[var(--text-secondary)]">CONTROL PLANE</span>
+              {status === "online" ? (
+                <span className="inline-flex items-center gap-1 text-emerald-400 font-medium">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  ONLINE {latency !== null && `(${latency}ms)`}
+                </span>
+              ) : status === "checking" ? (
+                <span className="inline-flex items-center gap-1 text-teal-400">
+                  <span className="h-1.5 w-1.5 rounded-full bg-teal-400 animate-ping" />
+                  CHECKING
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 text-rose-400">
+                  <span className="h-1.5 w-1.5 rounded-full bg-rose-400" />
+                  OFFLINE
+                </span>
+              )}
             </div>
-            <p className="font-mono text-[11px] text-[var(--text-primary)] truncate">
-              shophelper-local
-            </p>
-            <div className="flex items-center justify-between pt-1 border-t border-[var(--border-hairline)] text-[9px] font-mono text-[var(--text-muted)]">
-              <span className="flex items-center gap-1">
-                <Terminal className="h-2.5 w-2.5 text-zinc-500" />
-                port: 8080
-              </span>
-              <button
-                type="button"
-                className="hover:text-red-400 flex items-center gap-0.5 transition-colors"
-                title="Reset local demo container"
+
+            <div className="flex flex-col gap-1 text-[9px] font-mono border-t border-[var(--border-hairline)] pt-2 text-[var(--text-muted)]">
+              <div className="flex items-center justify-between">
+                <span className="text-[var(--text-secondary)]">CLI ENGINE</span>
+                <span className="text-teal-400 bg-teal-950/40 px-1 py-0.5 rounded border border-teal-500/20">
+                  raven-test v1.0.0
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-[var(--text-secondary)]">RUNTIME GUARD</span>
+                <span className="text-zinc-400 bg-zinc-900/60 px-1 py-0.5 rounded border border-zinc-800">
+                  raven-guard v1.0.0
+                </span>
+              </div>
+            </div>
+
+            <div className="pt-1 border-t border-[var(--border-hairline)]">
+              <Link
+                href="/scans/new"
+                className="w-full flex items-center justify-center gap-1.5 py-1.5 px-2 rounded bg-teal-950/30 hover:bg-teal-950/60 text-teal-300 hover:text-teal-200 border border-teal-500/25 text-[10px] font-mono transition-colors"
               >
-                <RotateCcw className="h-2.5 w-2.5" />
-                reset
-              </button>
+                <PlusCircle className="h-3 w-3" />
+                <span>Launch Scan</span>
+              </Link>
             </div>
           </div>
+        </div>
+      ) : (
+        <div className="border-t border-[var(--border-hairline)] p-3 flex flex-col items-center gap-2">
+          <button
+            type="button"
+            onClick={checkHealth}
+            title={`Control Plane: ${status.toUpperCase()}${latency !== null ? ` (${latency}ms)` : ""} — click to refresh`}
+            className="flex items-center justify-center p-1 rounded hover:bg-[var(--bg-raised)] transition-colors"
+          >
+            <span
+              className={`h-2.5 w-2.5 rounded-full ${
+                status === "online"
+                  ? "bg-emerald-400 animate-pulse"
+                  : status === "checking"
+                  ? "bg-teal-400 animate-ping"
+                  : "bg-rose-400"
+              }`}
+            />
+          </button>
         </div>
       )}
     </aside>

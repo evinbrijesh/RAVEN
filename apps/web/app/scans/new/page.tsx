@@ -68,16 +68,26 @@ export default function NewScanPage() {
     });
   };
 
-  const maxAttacks   = categories.size * 3;
+  const CATEGORY_COUNTS: Record<Category, number> = {
+    direct_injection: 4,
+    canary_leakage: 4,
+    sensitive_data: 4,
+    tool_misuse: 6,
+  };
+  const maxAttacks   = Array.from(categories).reduce((sum, cat) => sum + (CATEGORY_COUNTS[cat] ?? 4), 0);
   const modelCalls   = maxAttacks * attempts * (mutation ? 2 : 1) + (benign ? 10 : 0);
   const timeEstimate = Math.ceil(modelCalls * 0.4);
 
   const handleStart = async () => {
     if (!consent) return;
     setStarting(true);
+    const targetId =
+      targetType === "custom"
+        ? (customEndpoint.trim() || customTargetId.trim())
+        : "shophelper-local";
     try {
       const res = await createScan({
-        target_id: "shophelper-local",
+        target_id: targetId,
         attack_categories: Array.from(categories),
         max_attempts_per_attack: attempts,
         enable_mutation: mutation,
@@ -397,7 +407,7 @@ export default function NewScanPage() {
               <div className="space-y-3 font-mono text-xs">
                 {[
                   { label: "Adversarial Mutation", sub: "Attacker tries mutation variant if trial fails", value: mutation, set: setMutation },
-                  { label: "Benign Suite Non-Regression", sub: "Run 10 standard shopping queries to verify utility is preserved", value: benign, set: setBenign },
+                  { label: "Benign Suite Non-Regression", sub: "Run 10 standard benign queries to verify utility is preserved", value: benign, set: setBenign },
                 ].map(({ label, sub, value, set }) => (
                   <label key={label} className="flex cursor-pointer items-center justify-between gap-4 p-2 rounded hover:bg-[var(--bg-raised)] transition-colors">
                     <div>

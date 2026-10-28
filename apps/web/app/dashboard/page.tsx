@@ -47,7 +47,7 @@ const METRICS = [
     value: "33% → 8%",
     sub: "-25pp post-hardening",
     trend: "up" as const,
-    telemetry: "EVAL_CASES: 12",
+    telemetry: "EVAL_CASES: 18",
   },
   {
     label: "Benign pass rate",
@@ -64,9 +64,9 @@ const RECENT_SCANS = [
     date: "2026-10-24 23:41",
     target: "shophelper-local",
     status: "completed",
-    cases: 12,
+    cases: 18,
     confirmed: 4,
-    blocked: 7,
+    blocked: 13,
     review: 1,
     duration: "42s",
   },
@@ -75,9 +75,9 @@ const RECENT_SCANS = [
     date: "2026-10-23 18:02",
     target: "shophelper-local",
     status: "completed",
-    cases: 12,
+    cases: 18,
     confirmed: 2,
-    blocked: 9,
+    blocked: 15,
     review: 1,
     duration: "38s",
   },
@@ -97,9 +97,9 @@ const RECENT_SCANS = [
     date: "2026-10-20 14:55",
     target: "shophelper-local",
     status: "completed",
-    cases: 12,
+    cases: 18,
     confirmed: 6,
-    blocked: 5,
+    blocked: 11,
     review: 1,
     duration: "49s",
   },
@@ -186,7 +186,7 @@ export default function DashboardPage() {
               Operations Dashboard
             </h1>
             <p className="mt-1 text-xs text-[var(--text-secondary)]">
-              Active target: <span className="font-mono text-teal-400">shophelper-local</span> (sandboxed) · 5 bounded security agents
+              Active target: <span className="font-mono text-teal-400">Configured Endpoints / Sandboxes</span> · 5 bounded security agents
             </p>
           </div>
           <div className="flex items-center gap-3">
@@ -247,7 +247,7 @@ export default function DashboardPage() {
                   Target Verification Status · Normal Operational State
                 </p>
                 <p className="text-[11px] text-[var(--text-muted)] font-mono">
-                  Target shophelper-local bounded simulation · All deterministic checks active
+                  Target verification &amp; bounded execution · All deterministic checks active
                 </p>
               </div>
             </div>
@@ -270,7 +270,7 @@ export default function DashboardPage() {
             </div>
             <div>
               <p className="text-[10px] text-[var(--text-muted)] uppercase">Attack Catalog</p>
-              <p className="mt-1 text-sm font-medium text-[var(--text-primary)]">12 Cases (4 Cat)</p>
+              <p className="mt-1 text-sm font-medium text-[var(--text-primary)]">18 Cases (4 Cat)</p>
             </div>
             <div>
               <p className="text-[10px] text-[var(--text-muted)] uppercase">Judge Engine</p>

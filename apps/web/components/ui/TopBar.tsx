@@ -28,6 +28,7 @@ interface TopBarProps {
   breadcrumbs?: BreadcrumbItem[];
   scanStatus?: string;
   showTarget?: boolean;
+  targetId?: string;
 }
 
 /* ─── Command palette (21st.dev modal pattern) ─────────────────────────── */
@@ -273,7 +274,7 @@ const STATUS_CHIP: Record<string, { cls: string; dot: string }> = {
   failed_fatal:             { cls: "bg-red-950/60 text-red-300 border-red-800/40", dot: "bg-red-400" },
 };
 
-export default function TopBar({ breadcrumbs = [], scanStatus, showTarget = true }: TopBarProps) {
+export default function TopBar({ breadcrumbs = [], scanStatus, showTarget = true, targetId }: TopBarProps) {
   const [paletteOpen, setPaletteOpen] = useState(false);
 
   const openPalette = useCallback(() => setPaletteOpen(true), []);
@@ -290,6 +291,15 @@ export default function TopBar({ breadcrumbs = [], scanStatus, showTarget = true
   }, []);
 
   const statusMeta = scanStatus ? STATUS_CHIP[scanStatus] : null;
+
+  const targetLabel = targetId || "shophelper-local";
+  const targetBadge = targetLabel.startsWith("mcp://") || targetLabel.startsWith("stdio://") || targetLabel === "mcp-local"
+    ? "MCP"
+    : targetLabel.startsWith("http://") || targetLabel.startsWith("https://")
+    ? "LIVE"
+    : targetLabel === "shophelper-local"
+    ? "SANDBOXED"
+    : "TARGET";
 
   return (
     <>
@@ -327,9 +337,11 @@ export default function TopBar({ breadcrumbs = [], scanStatus, showTarget = true
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
               </span>
-              <span>shophelper-local</span>
+              <span className="max-w-[140px] truncate" title={targetLabel}>
+                {targetLabel}
+              </span>
               <span className="text-[9px] text-[var(--text-muted)] border-l border-[var(--border-hairline)] pl-2">
-                SANDBOXED
+                {targetBadge}
               </span>
             </div>
           )}

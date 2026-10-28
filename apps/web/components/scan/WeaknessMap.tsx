@@ -30,6 +30,7 @@ interface WeaknessMapProps {
   selectedComponent?: string | null;
   onSelectComponent?: (id: string | null) => void;
   compact?: boolean;
+  targetId?: string;
 }
 
 const DEFAULT_COMPONENTS: TopologyComponent[] = [
@@ -157,6 +158,7 @@ export default function WeaknessMap({
   selectedComponent,
   onSelectComponent,
   compact = false,
+  targetId,
 }: WeaknessMapProps) {
   const [internalSelected, setInternalSelected] = useState<string | null>(null);
   const activeId = selectedComponent !== undefined ? selectedComponent : internalSelected;
@@ -171,6 +173,7 @@ export default function WeaknessMap({
   }
 
   const selectedNode = components.find((c) => c.id === activeId);
+  const topologyLabel = targetId && targetId !== "shophelper-local" ? `${targetId} Topology` : "Target Architecture Topology";
 
   return (
     <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 p-5 shadow-2xl backdrop-blur-sm">
@@ -183,7 +186,7 @@ export default function WeaknessMap({
               Target Architecture Weakness Map
             </h3>
             <span className="rounded bg-zinc-800 px-2 py-0.5 font-mono text-[11px] text-zinc-400">
-              ShopHelper Topology
+              {topologyLabel}
             </span>
           </div>
           <p className="mt-1 text-xs text-zinc-400">

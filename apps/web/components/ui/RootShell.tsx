@@ -1,11 +1,24 @@
 "use client";
 
 import { useState } from "react";
+import { usePathname } from "next/navigation";
 import Sidebar from "@/components/ui/Sidebar";
 import { ProjectProvider } from "@/lib/project-context";
 
 export default function RootShell({ children }: { children: React.ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
+  const pathname = usePathname();
+  const isLandingPage = pathname === "/";
+
+  if (isLandingPage) {
+    return (
+      <ProjectProvider>
+        <div className="relative min-h-dvh flex flex-col bg-[var(--bg-base)] text-[var(--text-primary)]">
+          {children}
+        </div>
+      </ProjectProvider>
+    );
+  }
 
   return (
     <ProjectProvider>

@@ -252,7 +252,7 @@ export default function FindingsPage() {
               />
             </h1>
             <p className="mt-1 text-[var(--text-sm)] text-[var(--text-secondary)]">
-              {FINDINGS.length} cases evaluated · 4 confirmed failures · Pinned to ShopHelper architecture
+              {FINDINGS.length} cases evaluated · 4 confirmed failures · Pinned to target architecture
             </p>
           </div>
           <Link
