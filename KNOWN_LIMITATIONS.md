@@ -3,6 +3,26 @@
 **Release Classification**: Self-Hosted Alpha / Developer Preview  
 **Target Audience**: Security engineers, LLM application developers, and AI red-teamers deploying locally or in private VPCs.
 
+### Capability Matrix
+
+**Supported:**
+- ShopHelper local target
+- Authorized HTTP target, subject to documented limitations
+- MCP in-process and stdio structured dispatch
+- Deterministic evidence checks
+- Human approval and retesting
+- raven-guard runtime policies
+- CLI and SARIF regression output
+- Selected OWASP LLM 2025 mappings
+
+**Experimental or Limited:**
+- SSE MCP transport
+- External HTTP target hardening
+- Multi-user deployments
+- Cloud hosting
+- Broad OWASP Top 10 coverage
+- Production-scale distributed execution
+
 ---
 
 ## 1. Supported Capabilities in Alpha

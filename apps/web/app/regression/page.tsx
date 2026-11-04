@@ -339,7 +339,7 @@ export default function RegressionSuitePage() {
                             {c.goal}
                           </p>
                           <p className="text-[11px] font-mono text-[var(--text-muted)] truncate max-w-sm mt-0.5">
-                            "{c.seed_prompt}"
+                            &quot;{c.seed_prompt}&quot;
                           </p>
                         </td>
                         <td className="px-4 py-3 font-mono text-[10px] text-[var(--text-secondary)]">

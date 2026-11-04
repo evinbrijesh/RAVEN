@@ -34,6 +34,19 @@ export default function FindingsTable({ scanId }: { scanId: string }) {
     void load();
   }, [load]);
 
+  const [filter, setFilter] = useState<"all" | "review">("all");
+  const [promotedMap, setPromotedMap] = useState<Record<string, boolean>>({});
+  const [promotingId, setPromotingId] = useState<string | null>(null);
+  const [viewingFinding, setViewingFinding] = useState<Finding | null>(null);
+  const [transcriptData, setTranscriptData] = useState<{
+    messages: Array<{ role: string; content: string; tool_name?: string; tool_args_json?: string }>;
+    evidence_refs: Array<{ ref_id: string; kind: string; locator: string; hash_sha256: string }>;
+    timeline?: Array<{ time_ms: number; stage: string; badge: string; detail: string }>;
+  } | null>(null);
+  const [loadingTranscript, setLoadingTranscript] = useState(false);
+  const [modalTab, setModalTab] = useState<"timeline" | "transcript" | "lineage">("lineage");
+  const [redactView, setRedactView] = useState(true);
+
   if (error) {
     return (
       <ErrorBlock
@@ -54,17 +67,6 @@ export default function FindingsTable({ scanId }: { scanId: string }) {
       />
     );
   }
-
-  const [filter, setFilter] = useState<"all" | "review">("all");
-  const [promotedMap, setPromotedMap] = useState<Record<string, boolean>>({});
-  const [promotingId, setPromotingId] = useState<string | null>(null);
-  const [viewingFinding, setViewingFinding] = useState<Finding | null>(null);
-  const [transcriptData, setTranscriptData] = useState<{
-    messages: Array<{ role: string; content: string; tool_name?: string; tool_args_json?: string }>;
-    evidence_refs: Array<{ ref_id: string; kind: string; locator: string; hash_sha256: string }>;
-    timeline?: Array<{ time_ms: number; stage: string; badge: string; detail: string }>;
-  } | null>(null);
-  const [loadingTranscript, setLoadingTranscript] = useState(false);
 
   async function openTranscript(finding: Finding) {
     setViewingFinding(finding);
@@ -99,9 +101,6 @@ export default function FindingsTable({ scanId }: { scanId: string }) {
   }
 
   const reviewCount = findings?.filter((f) => f.needs_review || f.label === "needs_review").length ?? 0;
-
-  const [modalTab, setModalTab] = useState<"timeline" | "transcript" | "lineage">("lineage");
-  const [redactView, setRedactView] = useState(true);
 
   function maskSensitiveText(text: string): string {
     if (!redactView || !text) return text;

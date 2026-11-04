@@ -49,6 +49,7 @@ export default function HardeningDiffViewer({
   const [deciding, setDeciding] = useState<"approve" | "reject" | null>(null);
   const [decisionError, setDecisionError] = useState<string | null>(null);
   const [decided, setDecided] = useState<"approved" | "rejected" | null>(null);
+  const [activeLayer, setActiveLayer] = useState<"prompt" | "policy">("prompt");
 
   const load = useCallback(async () => {
     setLoadError(null);
@@ -99,7 +100,6 @@ export default function HardeningDiffViewer({
     return <LoadingBlock label="Loading hardening proposal…" />;
   }
 
-  const [activeLayer, setActiveLayer] = useState<"prompt" | "policy">("prompt");
   const diffLines = parseDiff(activeLayer === "prompt" ? proposal.prompt_diff : (proposal.policy_diff || ""));
 
   return (

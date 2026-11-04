@@ -703,7 +703,7 @@ export default function ReportPage() {
               {security.after_attack_success_rate === null && (
                 <div className="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-md border border-amber-900/30 bg-amber-950/15 p-3 text-xs font-mono text-amber-300/90">
                   <span>
-                    ℹ️ "After" metrics are pending. Inspect and approve the hardening proposal to execute Phase 2 retest and calculate remediation efficacy.
+                    ℹ️ &quot;After&quot; metrics are pending. Inspect and approve the hardening proposal to execute Phase 2 retest and calculate remediation efficacy.
                   </span>
                   <div className="flex items-center gap-3 flex-shrink-0">
                     <Link

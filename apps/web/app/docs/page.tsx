@@ -149,7 +149,7 @@ export default function DocsPage() {
             <div>
               <p className="font-semibold text-[var(--text-primary)]">Atomic Approval Concurrency Guard (HTTP 409)</p>
               <p className="text-[var(--text-secondary)] mt-1">
-                When multiple operators or automated CI triggers simultaneously click approve on hardening proposals, the control plane uses an atomic compare-and-swap transition (`status = 'awaiting_approval'`). Only the winning call initiates the retest pipeline; all racing duplicate requests return HTTP 409 Conflict.
+                When multiple operators or automated CI triggers simultaneously click approve on hardening proposals, the control plane uses an atomic compare-and-swap transition (<code className="text-zinc-300">status = &apos;awaiting_approval&apos;</code>). Only the winning call initiates the retest pipeline; all racing duplicate requests return HTTP 409 Conflict.
               </p>
             </div>
             <div className="border-t border-[var(--border-hairline)] pt-3">

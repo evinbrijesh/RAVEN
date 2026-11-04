@@ -71,7 +71,7 @@ export default function ConfigurePage() {
                     <span className="text-white font-medium">HTTP Endpoint</span>
                   </div>
                   <p className="text-sm text-zinc-400">
-                    Connect to a web API endpoint (e.g., your bot's chat API)
+                    Connect to a web API endpoint (e.g., your bot&apos;s chat API)
                   </p>
                 </button>
 
@@ -148,11 +148,16 @@ export default function ConfigurePage() {
                       targetType === "http"
                         ? "https://your-bot.example.com/chat"
                         : targetType === "mcp"
-                        ? "mcp://localhost:8000/sse"
+                        ? "stdio://python my_mcp_server.py"
                         : "shophelper-local"
                     }
                     className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-4 py-3 text-white placeholder-zinc-600 focus:border-teal-500 focus:outline-none transition-colors"
                   />
+                  {targetType === "mcp" && (
+                    <p className="text-xs text-zinc-500 mt-1.5">
+                      Supported in Alpha: <code className="text-zinc-400">stdio://</code> subprocess and in-process servers. Remote SSE transport (<code className="text-zinc-400">mcp://...</code>) is experimental.
+                    </p>
+                  )}
                 </div>
 
                 {targetType === "local" && (

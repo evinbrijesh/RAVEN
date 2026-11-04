@@ -133,3 +133,73 @@ def test_token_derived_project_authorization(monkeypatch: pytest.MonkeyPatch, tm
         assert res_get_cross.status_code == 403
         body = res_get_cross.json()
         assert body.get("code") == "FORBIDDEN" or body.get("detail", {}).get("code") == "FORBIDDEN"
+
+
+def test_sensitive_endpoints_auth_matrix(monkeypatch: pytest.MonkeyPatch, tmp_path) -> None:
+    """Systematically tests sensitive endpoints with:
+    1) No token -> 401
+    2) Invalid token -> 401
+    3) Token for wrong project -> 403
+    4) Token for correct project -> allowed
+    """
+    monkeypatch.setenv("RAVEN_DATABASE_URL", f"sqlite:///{tmp_path}/test_matrix_auth.db")
+    monkeypatch.setenv("RAVEN_AUTH_ENABLED", "true")
+    api_keys_map = {
+        "finance-secret-token-111": ["proj_finance"],
+        "health-secret-token-222": ["proj_health"],
+    }
+    monkeypatch.setenv("RAVEN_API_KEYS", json.dumps(api_keys_map))
+    get_settings.cache_clear()
+
+    app = create_app()
+    with TestClient(app) as client:
+        # Create a scan in proj_finance
+        res_create = client.post(
+            "/api/scans",
+            headers={"Authorization": "Bearer finance-secret-token-111"},
+            json={
+                "target_id": "shophelper-local",
+                "attack_categories": ["direct_injection"],
+                "project_id": "proj_finance",
+            },
+        )
+        assert res_create.status_code == 202
+        scan_id = res_create.json()["scan_id"]
+
+        endpoints = [
+            ("GET", f"/api/scans/{scan_id}"),
+            ("GET", f"/api/scans/{scan_id}/findings"),
+            ("GET", f"/api/scans/{scan_id}/topology"),
+            ("GET", f"/api/scans/{scan_id}/proposal"),
+            ("GET", f"/api/scans/{scan_id}/report"),
+            ("GET", f"/api/scans/{scan_id}/bundle"),
+            ("POST", f"/api/scans/{scan_id}/cancel"),
+            ("POST", f"/api/scans/{scan_id}/approve-hardening"),
+        ]
+
+        for method, path in endpoints:
+            kwargs = {}
+            if method == "POST" and "approve-hardening" in path:
+                kwargs["json"] = {"proposal_id": "prop_1", "approved": True}
+
+            # 1. No token -> 401
+            res_no_token = client.request(method, path, **kwargs)
+            assert res_no_token.status_code == 401, f"{method} {path} should require auth"
+
+            # 2. Invalid token -> 401
+            res_bad_token = client.request(
+                method, path, headers={"Authorization": "Bearer bad-token-xyz"}, **kwargs
+            )
+            assert res_bad_token.status_code == 401, f"{method} {path} should reject invalid token"
+
+            # 3. Wrong project token -> 403 Forbidden
+            res_wrong_proj = client.request(
+                method, path, headers={"Authorization": "Bearer health-secret-token-222"}, **kwargs
+            )
+            assert res_wrong_proj.status_code == 403, f"{method} {path} should reject cross-project access"
+
+            # 4. Correct project token -> Not 401 or 403 (Authorized)
+            res_correct = client.request(
+                method, path, headers={"Authorization": "Bearer finance-secret-token-111"}, **kwargs
+            )
+            assert res_correct.status_code not in (401, 403), f"{method} {path} should be authorized for project owner"

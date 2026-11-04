@@ -23,6 +23,9 @@ services:
       # pydantic-settings parses list fields as JSON.
       RAVEN_CORS_ORIGINS: '["http://localhost:3000","http://localhost:8080"]'
       RAVEN_REDIS_URL: ${RAVEN_REDIS_URL:-}
+      RAVEN_AUTH_ENABLED: ${RAVEN_AUTH_ENABLED:-false}
+      RAVEN_API_KEY: ${RAVEN_API_KEY:-}
+      RAVEN_API_KEYS: ${RAVEN_API_KEYS:-}
       RAVEN_MODEL_PROVIDER: ${RAVEN_MODEL_PROVIDER:-none}
       RAVEN_MODEL_NAME: ${RAVEN_MODEL_NAME:-}
       RAVEN_MODEL_API_KEY: ${RAVEN_MODEL_API_KEY:-}
@@ -73,6 +76,8 @@ services:
     environment:
       NODE_ENV: production
       NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+      RAVEN_API_URL: ${RAVEN_API_URL:-http://api:8000}
+      NEXT_PUBLIC_RAVEN_API_KEY: ${RAVEN_API_KEY:-}
     ports:
       - "3000:3000"
     depends_on:
