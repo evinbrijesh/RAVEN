@@ -16,8 +16,7 @@ import {
 } from "lucide-react";
 
 /**
- * 21st.dev Spotlight Card (easemize-spotlight-card pattern)
- * Interactive radial glow that tracks cursor coordinates
+ * Standard Surface Card with subtle hairline border
  */
 export function SpotlightCard({
   children,
@@ -26,30 +25,10 @@ export function SpotlightCard({
   children: React.ReactNode;
   className?: string;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const card = ref.current;
-    if (!card) return;
-    const onMove = (e: MouseEvent) => {
-      const rect = card.getBoundingClientRect();
-      card.style.setProperty("--mouse-x", `${e.clientX - rect.left}px`);
-      card.style.setProperty("--mouse-y", `${e.clientY - rect.top}px`);
-    };
-    card.addEventListener("mousemove", onMove);
-    return () => card.removeEventListener("mousemove", onMove);
-  }, []);
-
   return (
     <div
-      ref={ref}
-      className={`spotlight-card relative rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] transition-all duration-200 hover:border-[var(--border-subtle)] ${className}`}
+      className={`rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] transition-colors duration-150 ${className}`}
     >
-      {/* Corner crosshairs for technical mission-control feel */}
-      <span className="pointer-events-none absolute -top-1 -left-1 text-[8px] font-mono text-zinc-700 select-none">+</span>
-      <span className="pointer-events-none absolute -top-1 -right-1 text-[8px] font-mono text-zinc-700 select-none">+</span>
-      <span className="pointer-events-none absolute -bottom-1 -left-1 text-[8px] font-mono text-zinc-700 select-none">+</span>
-      <span className="pointer-events-none absolute -bottom-1 -right-1 text-[8px] font-mono text-zinc-700 select-none">+</span>
       {children}
     </div>
   );

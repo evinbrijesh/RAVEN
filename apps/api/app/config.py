@@ -28,6 +28,13 @@ class Settings(BaseSettings):
     cors_origins: list[str] | str = ["*"]
     evidence_dir: str = "./data/evidence"
 
+    # Authentication & Authorization
+    auth_enabled: bool = False
+    api_key: str = ""
+    # Map of api_key -> list of allowed project IDs, e.g. '{"key1": ["proj_a"], "key2": ["proj_b"]}'
+    api_keys: dict[str, list[str]] = {}
+    default_project_id: str = "default"
+
     @field_validator("cors_origins", mode="after")
     @classmethod
     def parse_cors_origins(cls, v: Any) -> list[str]:

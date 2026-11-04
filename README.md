@@ -1,7 +1,7 @@
 <div align="center">
 
 # 🦅 RAVEN
-### Autonomous Security Regression & Remediation Assurance for LLM Applications
+### Security Regression Testing & Guardrail Verification Engine for LLM Applications
 
 [![Tests](https://img.shields.io/badge/tests-293%2B%20passed-emerald?style=for-the-badge&logo=pytest)](https://github.com/evinbrijesh/RAVEN)
 [![PyPI - raven-test](https://img.shields.io/badge/PyPI-raven--test%20v1.0.0-blue?style=for-the-badge&logo=pypi)](https://pypi.org/project/raven-test/)
@@ -12,8 +12,8 @@
 [![License](https://img.shields.io/badge/license-MIT-blue?style=for-the-badge)](LICENSE)
 
 <p align="center">
-  <b>Attack, verify, harden, and re-test LLM applications before attackers do.</b><br>
-  Turning AI security from a one-time penetration audit into a continuous, verifiable regression suite.
+  <b>Bounded red-teaming, deterministic regex proofs, and non-regression verification before production deploy.</b><br>
+  Transforms penetration testing from one-off audits into reproducible, automated test suites.
 </p>
 
 [Quickstart](#-quickstart) • [Architecture](#-end-to-end-architecture-discovery--runtime-prevention) • [Key Features](#-key-features) • [Threat Matrix](#-threat-matrix-mapping) • [CI/CD & CLI](#-cicd-github-action--cli-runner) • [MCP Guide](#-model-context-protocol-mcp-security-scanning) • [Demo Walkthrough](#-demo-walkthrough)

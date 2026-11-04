@@ -37,6 +37,19 @@ class RedactingHandler(logging.Handler):
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings: Settings = get_settings()
+
+    # Startup validation: Refuse network-exposed startup when auth is disabled
+    # Only permit auth_enabled=false if binding to local loopback (127.0.0.1, localhost)
+    is_loopback = settings.api_host in ("127.0.0.1", "localhost", "::1")
+    if not is_loopback and not settings.auth_enabled and settings.env in ("production", "staging", "self-hosted"):
+        err_msg = (
+            f"SECURITY ERROR: API is configured to bind to network host '{settings.api_host}' "
+            f"in '{settings.env}' mode with RAVEN_AUTH_ENABLED=false. Network-exposed deployments "
+            f"require authentication to be enabled (RAVEN_AUTH_ENABLED=true and RAVEN_API_KEY set)."
+        )
+        logger.critical(err_msg)
+        raise RuntimeError(err_msg)
+
     db = Database(settings.database_path)
     db.migrate()
     app.state.repos = Repositories(db)
@@ -65,6 +78,9 @@ def create_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+    from app.security.middleware import AuthenticationMiddleware
+    app.add_middleware(AuthenticationMiddleware)
+
     app.include_router(scans.router)
     app.include_router(findings.router)
     app.include_router(policies.router)

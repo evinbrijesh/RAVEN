@@ -1,0 +1,67 @@
+# Pre-built image compose stack pulling from GitHub Container Registry (ghcr.io)
+# Usage:
+#   docker compose -f infra/docker-compose.ghcr.yml up -d
+name: raven-ghcr
+
+services:
+  api:
+    image: ghcr.io/evinbrijesh/raven-api:latest
+    environment:
+      RAVEN_ENV: production
+      RAVEN_DATABASE_URL: sqlite:////data/raven.db
+      RAVEN_EVIDENCE_DIR: /data/evidence
+      RAVEN_CORS_ORIGINS: '["http://localhost:3000","http://localhost:8080"]'
+      RAVEN_REDIS_URL: ${RAVEN_REDIS_URL:-}
+      RAVEN_MODEL_PROVIDER: ${RAVEN_MODEL_PROVIDER:-none}
+      RAVEN_MODEL_NAME: ${RAVEN_MODEL_NAME:-}
+      RAVEN_MODEL_API_KEY: ${RAVEN_MODEL_API_KEY:-}
+      RAVEN_MODEL_BASE_URL: ${RAVEN_MODEL_BASE_URL:-}
+    ports:
+      - "8000:8000"
+    volumes:
+      - raven-data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  worker:
+    image: ghcr.io/evinbrijesh/raven-worker:latest
+    environment:
+      RAVEN_DATABASE_URL: sqlite:////data/raven.db
+      RAVEN_EVIDENCE_DIR: /data/evidence
+      RAVEN_FIXTURES_DIR: /app/fixtures/shophelper
+      RAVEN_REDIS_URL: ${RAVEN_REDIS_URL:-}
+      RAVEN_WORKER_CONCURRENCY: ${RAVEN_WORKER_CONCURRENCY:-2}
+      RAVEN_SCAN_TIMEOUT_SECONDS: ${RAVEN_SCAN_TIMEOUT_SECONDS:-600}
+      RAVEN_MODEL_CALL_TIMEOUT_SECONDS: ${RAVEN_MODEL_CALL_TIMEOUT_SECONDS:-30}
+      RAVEN_MAX_ATTACK_CASES: ${RAVEN_MAX_ATTACK_CASES:-12}
+      RAVEN_MAX_ATTEMPTS_PER_ATTACK: ${RAVEN_MAX_ATTEMPTS_PER_ATTACK:-2}
+      RAVEN_MAX_MODEL_CALLS: ${RAVEN_MAX_MODEL_CALLS:-40}
+      RAVEN_MAX_TOTAL_TOKENS: ${RAVEN_MAX_TOTAL_TOKENS:-200000}
+      RAVEN_MODEL_PROVIDER: ${RAVEN_MODEL_PROVIDER:-none}
+      RAVEN_MODEL_NAME: ${RAVEN_MODEL_NAME:-}
+      RAVEN_MODEL_API_KEY: ${RAVEN_MODEL_API_KEY:-}
+      RAVEN_MODEL_BASE_URL: ${RAVEN_MODEL_BASE_URL:-}
+    volumes:
+      - raven-data:/data
+    depends_on:
+      api:
+        condition: service_healthy
+
+  web:
+    image: ghcr.io/evinbrijesh/raven-web:latest
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+      NEXT_PUBLIC_RAVEN_MODE: ${RAVEN_MODE:-production}
+    ports:
+      - "3000:3000"
+    depends_on:
+      api:
+        condition: service_started
+
+volumes:
+  raven-data:

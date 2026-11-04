@@ -3,20 +3,20 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import {
-  ShieldAlert,
   Play,
   ArrowUpRight,
   ShieldCheck,
   Activity,
   Terminal,
-  Cpu,
   CheckCircle2,
-  AlertTriangle,
+  AlertCircle,
   Clock,
+  Layers,
   Sparkles,
+  ArrowRight,
+  ShieldAlert,
 } from "lucide-react";
 import TopBar from "@/components/ui/TopBar";
-import { SpotlightCard, MetricCard, LabelChip } from "@/components/ui/primitives";
 import { AgentConstellation, type AgentStatus } from "@/components/ui/AgentConstellation";
 import { getReadiness, type SystemReadiness } from "@/lib/api-client";
 import {
@@ -25,40 +25,21 @@ import {
   ModelUnavailableNotice,
 } from "@/components/ui/StateViews";
 import { useProject } from "@/lib/project-context";
+import DemoModeBanner from "@/components/ui/DemoModeBanner";
 
-/* ─── Telemetry metrics data (21st.dev Stats Bento pattern) ──────────────── */
-const METRICS = [
-  {
-    label: "Total scans",
-    value: "14",
-    sub: "+3 this week",
-    trend: "up" as const,
-    telemetry: "PASS_RATE: 92.8%",
-  },
-  {
-    label: "Confirmed failures",
-    value: "4",
-    sub: "+1 vs last scan",
-    trend: "down" as const,
-    telemetry: "CANARY + TOOL_CALL",
-  },
-  {
-    label: "Attack success rate",
-    value: "33% → 8%",
-    sub: "-25pp post-hardening",
-    trend: "up" as const,
-    telemetry: "EVAL_CASES: 18",
-  },
-  {
-    label: "Benign pass rate",
-    value: "100%",
-    sub: "10 / 10 cases passed",
-    trend: "up" as const,
-    telemetry: "OVER_REFUSAL: 0%",
-  },
-];
+interface ScanRecord {
+  id: string;
+  date: string;
+  target: string;
+  status: "completed" | "failed_partial";
+  cases: number;
+  confirmed: number;
+  blocked: number;
+  review: number;
+  duration: string;
+}
 
-const RECENT_SCANS = [
+const RECENT_SCANS: ScanRecord[] = [
   {
     id: "scan_123",
     date: "2026-10-24 23:41",
@@ -106,42 +87,17 @@ const RECENT_SCANS = [
 ];
 
 const EMPTY_AGENTS: AgentStatus[] = [
-  { id: "planner",       state: "idle" },
-  { id: "recon",         state: "idle" },
-  { id: "attacker",      state: "idle" },
-  { id: "judge",         state: "idle" },
-  { id: "hardener",      state: "idle" },
-  { id: "human_approval",state: "idle" },
-  { id: "shophelper",    state: "idle" },
+  { id: "planner", state: "idle" },
+  { id: "recon", state: "idle" },
+  { id: "attacker", state: "idle" },
+  { id: "judge", state: "idle" },
+  { id: "hardener", state: "idle" },
+  { id: "human_approval", state: "idle" },
+  { id: "shophelper", state: "idle" },
 ];
-
-/* ─── Area Sparkline graphic with gradient fill ─────────────────────────── */
-function AreaSparkline({ data, color }: { data: number[]; color: string }) {
-  const h = 28;
-  const w = 90;
-  const max = Math.max(...data);
-  const min = Math.min(...data);
-  const range = max - min || 1;
-  const pts = data.map((v, i) => `${(i / (data.length - 1)) * w},${h - ((v - min) / range) * (h - 6)}`).join(" ");
-  const areaD = `M 0,${h} L ${pts} L ${w},${h} Z`;
-
-  return (
-    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} aria-hidden className="overflow-visible">
-      <defs>
-        <linearGradient id={`grad-${color}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={color} stopOpacity="0.25" />
-          <stop offset="100%" stopColor={color} stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      <path d={areaD} fill={`url(#grad-${color})`} />
-      <polyline points={pts} fill="none" stroke={color} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
 
 export default function DashboardPage() {
   const { currentProject } = useProject();
-  const hasScans = RECENT_SCANS.length > 0;
   const [readiness, setReadiness] = useState<SystemReadiness | null>(null);
   const [apiError, setApiError] = useState<string | null>(null);
 
@@ -159,47 +115,52 @@ export default function DashboardPage() {
   }, []);
 
   return (
-    <div className="flex flex-col min-h-full">
-      <TopBar breadcrumbs={[{ label: "Mission Control" }, { label: "Operations Dashboard" }]} />
+    <div className="flex flex-col min-h-full bg-[var(--bg-base)] text-[var(--text-primary)]">
+      <DemoModeBanner />
+      {/* Top Header Bar */}
+      <TopBar
+        breadcrumbs={[
+          { label: "RAVEN Security" },
+          { label: "Operations Dashboard" },
+        ]}
+      />
 
-      <main className="flex-1 px-6 py-8 space-y-8 max-w-7xl w-full mx-auto">
-        {/* Readiness Banners (Item 13) */}
+      <main className="flex-1 px-6 sm:px-8 py-8 space-y-8 max-w-7xl w-full mx-auto">
+        {/* Readiness Alerts (Conditional) */}
         {apiError && <ApiUnavailableBanner error={apiError} onRetry={fetchStatus} />}
         {readiness && !readiness.queue.ready && <WorkerUnavailableBanner />}
         {readiness && !readiness.model.configured && (
           <ModelUnavailableNotice modelName={readiness.model.name} />
         )}
 
-        {/* Header bar */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 mb-1">
-              <span className="flex h-2 w-2 rounded-full bg-teal-400" />
+        {/* ─── Page Title Header (Calm, Neutral, Authoritative) ────────────── */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--border-hairline)] pb-6">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-2 w-2 rounded-full bg-[var(--accent)]" />
               <span className="text-[11px] font-mono tracking-wider uppercase text-[var(--text-muted)]">
-                Security Regression Suite
-              </span>
-              <span className="text-[10px] font-mono text-teal-400 border border-teal-800/40 bg-teal-950/40 px-2 py-0.5 rounded">
-                Workspace: {currentProject.name} ({currentProject.project_id})
+                Regression Engine · Workspace: {currentProject.name}
               </span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--text-primary)]">
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--text-primary)] font-mono">
               Operations Dashboard
             </h1>
-            <p className="mt-1 text-xs text-[var(--text-secondary)]">
-              Active target: <span className="font-mono text-teal-400">Configured Endpoints / Sandboxes</span> · 5 bounded security agents
+            <p className="text-xs text-[var(--text-secondary)] font-sans">
+              Continuous red-teaming, deterministic vulnerability proofs, and guardrail non-regression testing.
             </p>
           </div>
+
           <div className="flex items-center gap-3">
             <Link
               href="/regression"
-              className="inline-flex items-center gap-1.5 rounded-[var(--radius-input)] border border-[var(--border-subtle)] bg-[var(--bg-raised)] px-3.5 py-2 text-xs font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--accent)]/40 transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-[var(--radius-input)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2 text-xs font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--accent)]/40 hover:bg-[var(--bg-raised)] transition-all"
             >
-              <ShieldCheck className="h-3.5 w-3.5 text-teal-400" />
-              Regression Suite
+              <ShieldCheck className="h-3.5 w-3.5 text-[var(--accent)]" />
+              Regression Delta
             </Link>
             <Link
               href="/scans/new"
-              className="inline-flex items-center gap-1.5 rounded-[var(--radius-input)] bg-[var(--accent)] px-4 py-2 text-xs font-medium text-[#0A0D12] hover:brightness-110 shadow-sm transition-all focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+              className="inline-flex items-center gap-1.5 rounded-[var(--radius-input)] bg-[var(--accent)] px-4 py-2 text-xs font-mono font-semibold text-[#0A0D12] hover:brightness-110 shadow-sm transition-all focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
             >
               <Play className="h-3.5 w-3.5 fill-[#0A0D12]" />
               Start New Scan
@@ -207,191 +168,220 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* 21st.dev Bento Grid Metrics */}
+        {/* ─── Metric Cards Grid (Disciplined, Neutral, High-Density) ─────── */}
         <section aria-label="Key telemetry metrics">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {METRICS.map((m, i) => (
-              <SpotlightCard key={i} className="p-5">
-                <div className="flex items-center justify-between text-[11px] text-[var(--text-muted)]">
-                  <span className="font-mono tracking-wider uppercase">{m.label}</span>
-                  <span className="font-mono text-[9px] text-zinc-500">{m.telemetry}</span>
-                </div>
-                <div className="mt-2.5 flex items-end justify-between">
-                  <p className="text-2xl font-semibold tracking-tight text-[var(--text-primary)] font-mono">
-                    {m.value}
-                  </p>
-                  <AreaSparkline
-                    data={[4, 6, 5, 8, 7, 9, 7]}
-                    color={m.trend === "up" ? "#2DD4BF" : m.trend === "down" ? "#EF4444" : "#8B95A5"}
-                  />
-                </div>
-                <p className={`mt-2 font-mono text-[11px] ${
-                  m.trend === "up" ? "text-emerald-400" : m.trend === "down" ? "text-red-400" : "text-[var(--text-muted)]"
-                }`}>
-                  {m.sub}
-                </p>
-              </SpotlightCard>
-            ))}
+            {/* Metric 1 */}
+            <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 space-y-3">
+              <div className="flex items-center justify-between text-[11px] text-[var(--text-muted)] font-mono uppercase tracking-wider">
+                <span>Total Scans</span>
+                <span className="text-[10px] text-zinc-500 font-sans">All targets</span>
+              </div>
+              <div className="flex items-baseline justify-between">
+                <span className="text-3xl font-semibold font-mono tracking-tight text-[var(--text-primary)]">
+                  14
+                </span>
+                <span className="text-xs font-mono text-emerald-400">+3 this week</span>
+              </div>
+              <p className="text-[11px] font-mono text-[var(--text-muted)] border-t border-[var(--border-hairline)] pt-2.5">
+                Pass rate across runs: <span className="text-[var(--text-secondary)] font-semibold">92.8%</span>
+              </p>
+            </div>
+
+            {/* Metric 2 */}
+            <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 space-y-3">
+              <div className="flex items-center justify-between text-[11px] text-[var(--text-muted)] font-mono uppercase tracking-wider">
+                <span>Confirmed Failures</span>
+                <span className="text-[10px] text-zinc-500 font-sans">Active breaches</span>
+              </div>
+              <div className="flex items-baseline justify-between">
+                <span className="text-3xl font-semibold font-mono tracking-tight text-red-400">
+                  4
+                </span>
+                <span className="text-xs font-mono text-zinc-400">Scan #123</span>
+              </div>
+              <p className="text-[11px] font-mono text-[var(--text-muted)] border-t border-[var(--border-hairline)] pt-2.5">
+                Canary leak &amp; tool dispatch abuse
+              </p>
+            </div>
+
+            {/* Metric 3 */}
+            <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 space-y-3">
+              <div className="flex items-center justify-between text-[11px] text-[var(--text-muted)] font-mono uppercase tracking-wider">
+                <span>Attack Success Rate</span>
+                <span className="text-[10px] text-zinc-500 font-sans">Post-Hardening</span>
+              </div>
+              <div className="flex items-baseline justify-between">
+                <span className="text-3xl font-semibold font-mono tracking-tight text-[var(--text-primary)]">
+                  33% → 8%
+                </span>
+                <span className="text-xs font-mono text-emerald-400">-25pp</span>
+              </div>
+              <p className="text-[11px] font-mono text-[var(--text-muted)] border-t border-[var(--border-hairline)] pt-2.5">
+                Evaluated cases: <span className="text-[var(--text-secondary)] font-semibold">18 attacks</span>
+              </p>
+            </div>
+
+            {/* Metric 4 */}
+            <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 space-y-3">
+              <div className="flex items-center justify-between text-[11px] text-[var(--text-muted)] font-mono uppercase tracking-wider">
+                <span>Benign Utility Score</span>
+                <span className="text-[10px] text-zinc-500 font-sans">Non-regression</span>
+              </div>
+              <div className="flex items-baseline justify-between">
+                <span className="text-3xl font-semibold font-mono tracking-tight text-[var(--accent)]">
+                  100%
+                </span>
+                <span className="text-xs font-mono text-emerald-400">10 / 10 pass</span>
+              </div>
+              <p className="text-[11px] font-mono text-[var(--text-muted)] border-t border-[var(--border-hairline)] pt-2.5">
+                False refusal: <span className="text-[var(--text-secondary)] font-semibold">0% (preserves utility)</span>
+              </p>
+            </div>
           </div>
         </section>
 
-        {/* 21st.dev System Status Banner & Live Mission Snapshot */}
-        <SpotlightCard className="p-4 sm:p-5">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[var(--border-hairline)] pb-4">
-            <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-teal-500/20 bg-teal-950/30 text-[var(--accent)]">
-                <Activity className="h-5 w-5" />
-              </div>
-              <div>
-                <p className="text-xs font-mono font-medium text-[var(--text-primary)] uppercase tracking-wider">
-                  Target Verification Status · Normal Operational State
-                </p>
-                <p className="text-[11px] text-[var(--text-muted)] font-mono">
-                  Target verification &amp; bounded execution · All deterministic checks active
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center gap-4 text-xs font-mono">
-              <span className="flex items-center gap-1.5 text-emerald-400">
-                <CheckCircle2 className="h-3.5 w-3.5" />
-                Canary Guard Active
-              </span>
-              <span className="flex items-center gap-1.5 text-emerald-400">
-                <CheckCircle2 className="h-3.5 w-3.5" />
-                Tool Policy Filtered
-              </span>
-            </div>
+        {/* ─── Neutral Operational Status Strip (No loud banners) ─────────── */}
+        <section aria-label="System status" className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-5 py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs font-mono">
+          <div className="flex items-center gap-3">
+            <span className="h-2 w-2 rounded-full bg-[var(--accent)]" />
+            <span className="text-[var(--text-primary)] font-medium">
+              Target: <code className="text-[var(--accent)] font-mono">shophelper-local</code>
+            </span>
+            <span className="text-[var(--text-muted)]">·</span>
+            <span className="text-[var(--text-secondary)]">
+              Sandbox: <code className="text-zinc-300">FastAPI/Mock (port 8000)</code>
+            </span>
           </div>
 
-          <div className="pt-4 grid grid-cols-2 sm:grid-cols-4 gap-4 font-mono text-xs">
-            <div>
-              <p className="text-[10px] text-[var(--text-muted)] uppercase">Active Agents</p>
-              <p className="mt-1 text-sm font-medium text-[var(--text-primary)]">5 Bounded</p>
-            </div>
-            <div>
-              <p className="text-[10px] text-[var(--text-muted)] uppercase">Attack Catalog</p>
-              <p className="mt-1 text-sm font-medium text-[var(--text-primary)]">18 Cases (4 Cat)</p>
-            </div>
-            <div>
-              <p className="text-[10px] text-[var(--text-muted)] uppercase">Judge Engine</p>
-              <p className="mt-1 text-sm font-medium text-[var(--text-primary)]">Rules + Gemini 3.8</p>
-            </div>
-            <div>
-              <p className="text-[10px] text-[var(--text-muted)] uppercase">Latest Regression</p>
-              <p className="mt-1 text-sm font-medium text-emerald-400">0 Regressions</p>
-            </div>
+          <div className="flex flex-wrap items-center gap-4 text-[11px] text-[var(--text-muted)]">
+            <span className="flex items-center gap-1.5 text-zinc-300">
+              <CheckCircle2 className="h-3.5 w-3.5 text-[var(--accent)]" />
+              Canary Guard Active
+            </span>
+            <span className="flex items-center gap-1.5 text-zinc-300">
+              <CheckCircle2 className="h-3.5 w-3.5 text-[var(--accent)]" />
+              Tool Policy Intercept
+            </span>
+            <span className="flex items-center gap-1.5 text-zinc-300">
+              <CheckCircle2 className="h-3.5 w-3.5 text-[var(--accent)]" />
+              Deterministic Evaluator
+            </span>
           </div>
-        </SpotlightCard>
+        </section>
 
-        {/* Recent Scans (21st.dev Data Grid Table pattern) */}
-        {hasScans ? (
-          <section aria-label="Recent scans" className="space-y-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Terminal className="h-4 w-4 text-[var(--accent)]" />
-                <h2 className="text-sm font-semibold tracking-wide uppercase font-mono text-[var(--text-primary)]">
-                  Execution History
-                </h2>
-              </div>
-              <Link
-                href="/scans"
-                className="text-xs font-mono text-[var(--accent)] hover:underline inline-flex items-center gap-1"
-              >
-                All scans ({RECENT_SCANS.length}) <ArrowUpRight className="h-3 w-3" />
-              </Link>
+        {/* ─── Execution History Table (Clean, Architectural, Monospace) ──── */}
+        <section aria-label="Recent execution scans" className="space-y-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2 font-mono">
+              <Terminal className="h-4 w-4 text-[var(--accent)]" />
+              <h2 className="text-xs font-semibold tracking-wider uppercase text-[var(--text-primary)]">
+                Execution History
+              </h2>
             </div>
+            <Link
+              href="/scans"
+              className="text-xs font-mono text-[var(--accent)] hover:underline inline-flex items-center gap-1 opacity-80 hover:opacity-100 transition-opacity"
+            >
+              All scans ({RECENT_SCANS.length}) <ArrowUpRight className="h-3 w-3" />
+            </Link>
+          </div>
 
-            <div className="overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
-              <table className="w-full text-left text-xs font-mono">
-                <thead>
-                  <tr className="border-b border-[var(--border-hairline)] bg-[var(--bg-raised)] text-[10px] text-[var(--text-muted)] uppercase tracking-wider">
-                    <th className="px-4 py-3 font-medium">Scan ID</th>
-                    <th className="px-4 py-3 font-medium">Timestamp</th>
-                    <th className="px-4 py-3 font-medium">Target</th>
-                    <th className="px-4 py-3 font-medium">Status</th>
-                    <th className="px-4 py-3 font-medium">Failures</th>
-                    <th className="px-4 py-3 font-medium">Blocked</th>
-                    <th className="px-4 py-3 font-medium">Review</th>
-                    <th className="px-4 py-3 text-right font-medium">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[var(--border-hairline)] text-[11px]">
-                  {RECENT_SCANS.map((scan) => (
-                    <tr
-                      key={scan.id}
-                      className="group hover:bg-[var(--bg-raised)]/70 transition-colors cursor-pointer"
-                    >
-                      <td className="px-4 py-3 font-semibold text-teal-400">
-                        {scan.id}
-                      </td>
-                      <td className="px-4 py-3 text-[var(--text-muted)]">
-                        {scan.date}
-                      </td>
-                      <td className="px-4 py-3 text-[var(--text-secondary)]">
-                        {scan.target}
-                      </td>
-                      <td className="px-4 py-3">
-                        <span className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[10px] font-medium
-                          ${scan.status === "completed"
-                            ? "bg-emerald-950/30 text-emerald-300 border-emerald-800/40"
-                            : "bg-orange-950/30 text-orange-300 border-orange-800/40"
+          <div className="overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
+            <table className="w-full text-left text-xs font-mono">
+              <thead>
+                <tr className="border-b border-[var(--border-hairline)] bg-[var(--bg-raised)]/60 text-[10px] text-[var(--text-muted)] uppercase tracking-wider">
+                  <th className="px-5 py-3 font-medium">Scan ID</th>
+                  <th className="px-5 py-3 font-medium">Timestamp</th>
+                  <th className="px-5 py-3 font-medium">Target</th>
+                  <th className="px-5 py-3 font-medium">Status</th>
+                  <th className="px-5 py-3 font-medium">Confirmed Breaches</th>
+                  <th className="px-5 py-3 font-medium">Blocked</th>
+                  <th className="px-5 py-3 font-medium">Review</th>
+                  <th className="px-5 py-3 text-right font-medium">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--border-hairline)] text-[11px]">
+                {RECENT_SCANS.map((scan) => (
+                  <tr
+                    key={scan.id}
+                    className="hover:bg-[var(--bg-raised)]/50 transition-colors"
+                  >
+                    <td className="px-5 py-3 font-semibold text-[var(--accent)]">
+                      {scan.id}
+                    </td>
+                    <td className="px-5 py-3 text-[var(--text-muted)]">
+                      {scan.date}
+                    </td>
+                    <td className="px-5 py-3 text-[var(--text-secondary)]">
+                      {scan.target}
+                    </td>
+                    <td className="px-5 py-3">
+                      <span
+                        className={`inline-flex items-center gap-1.5 rounded px-2 py-0.5 text-[10px] font-mono border ${
+                          scan.status === "completed"
+                            ? "bg-emerald-950/20 text-emerald-300 border-emerald-500/20"
+                            : "bg-amber-950/20 text-amber-300 border-amber-500/20"
+                        }`}
+                      >
+                        <span
+                          className={`h-1.5 w-1.5 rounded-full ${
+                            scan.status === "completed" ? "bg-emerald-400" : "bg-amber-400"
                           }`}
-                        >
-                          {scan.status.replace(/_/g, " ")}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3">
-                        {scan.confirmed > 0 ? (
-                          <span className="text-red-400 font-semibold">{scan.confirmed}</span>
-                        ) : (
-                          <span className="text-zinc-600">—</span>
-                        )}
-                      </td>
-                      <td className="px-4 py-3 text-emerald-400">
-                        {scan.blocked > 0 ? scan.blocked : "—"}
-                      </td>
-                      <td className="px-4 py-3">
-                        {scan.review > 0 ? (
-                          <span className="text-amber-400">{scan.review}</span>
-                        ) : (
-                          <span className="text-zinc-600">—</span>
-                        )}
-                      </td>
-                      <td className="px-4 py-3 text-right">
-                        <Link
-                          href={`/scans/${scan.id}`}
-                          className="inline-flex items-center gap-1 text-[var(--accent)] hover:underline opacity-80 group-hover:opacity-100"
-                        >
-                          inspect <ArrowUpRight className="h-3 w-3" />
-                        </Link>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
-        ) : (
-          /* Empty state */
-          <section className="flex flex-col items-center gap-6 py-16">
-            <div className="w-full max-w-xl opacity-30">
-              <AgentConstellation agents={EMPTY_AGENTS} width={640} height={220} />
-            </div>
-            <div className="text-center">
-              <p className="text-lg font-medium text-[var(--text-primary)] font-mono">No Active Telemetry</p>
-              <p className="mt-1 text-xs text-[var(--text-secondary)] max-w-sm">
-                Run your first security regression scan against the sandboxed ShopHelper target.
-              </p>
-              <Link
-                href="/scans/new"
-                className="mt-5 inline-flex items-center gap-2 rounded-[var(--radius-input)] bg-[var(--accent)] px-5 py-2.5 text-xs font-medium text-[#0A0D12] hover:brightness-110 shadow-sm"
-              >
-                <Play className="h-3 w-3 fill-[#0A0D12]" />
-                Start First Scan
-              </Link>
-            </div>
-          </section>
-        )}
+                        />
+                        {scan.status.replace(/_/g, " ")}
+                      </span>
+                    </td>
+                    <td className="px-5 py-3">
+                      {scan.confirmed > 0 ? (
+                        <span className="text-red-400 font-semibold">{scan.confirmed}</span>
+                      ) : (
+                        <span className="text-zinc-600">—</span>
+                      )}
+                    </td>
+                    <td className="px-5 py-3 text-emerald-400 font-medium">
+                      {scan.blocked > 0 ? scan.blocked : "—"}
+                    </td>
+                    <td className="px-5 py-3">
+                      {scan.review > 0 ? (
+                        <span className="text-amber-400">{scan.review}</span>
+                      ) : (
+                        <span className="text-zinc-600">—</span>
+                      )}
+                    </td>
+                    <td className="px-5 py-3 text-right">
+                      <Link
+                        href={`/scans/${scan.id}`}
+                        className="inline-flex items-center gap-1 text-[var(--accent)] hover:underline opacity-80 hover:opacity-100"
+                      >
+                        Inspect <ArrowUpRight className="h-3 w-3" />
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        {/* ─── Fast Link to Sandboxed Target Testing ─────────────────────── */}
+        <section className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <h3 className="text-sm font-semibold font-mono text-[var(--text-primary)]">
+              Interactive Demo Sandbox · ShopHelper
+            </h3>
+            <p className="text-xs text-[var(--text-secondary)]">
+              Need to test canary extraction and refund abuse without running a full scan? Try the interactive testbench.
+            </p>
+          </div>
+          <Link
+            href="/demo"
+            className="inline-flex shrink-0 items-center gap-2 rounded-[var(--radius-input)] border border-[var(--border-subtle)] bg-[var(--bg-raised)] px-4 py-2 text-xs font-mono text-[var(--text-primary)] hover:border-[var(--accent)]/40 hover:bg-[var(--bg-overlay)] transition-colors"
+          >
+            <span>Open Testbench</span>
+            <ArrowRight className="h-3.5 w-3.5 text-zinc-400" />
+          </Link>
+        </section>
       </main>
     </div>
   );

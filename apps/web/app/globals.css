@@ -42,9 +42,11 @@
   /* Spacing unit */
   --unit: 8px;
 
-  /* Radius */
-  --radius-card:  8px;
-  --radius-input: 6px;
+  /* Standard theme mapping for Hirael templates */
+  --background:    #0D1117;
+  --foreground:    #F4F2EC;
+  --muted:         #070A0F;
+  --card:          #111620;
 
   color-scheme: dark;
 }
@@ -79,18 +81,7 @@ body {
   min-height: 100dvh;
 }
 
-/* ─── Dotted Grid Background (21st.dev sshahaider-dotted-surface pattern) ── */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  background-image: radial-gradient(circle, rgba(255,255,255,0.04) 1px, transparent 1px);
-  background-size: 20px 20px;
-  mask-image: radial-gradient(ellipse 90% 70% at 50% 25%, black 40%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 25%, black 40%, transparent 100%);
-  pointer-events: none;
-  z-index: 0;
-}
+
 
 /* ─── Scrollbar ────────────────────────────────────────────────────────────── */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -145,22 +136,34 @@ body::before {
 }
 
 @keyframes marquee {
-  0% { transform: translateX(0%); }
-  100% { transform: translateX(-50%); }
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
 }
 
-@keyframes marquee-reverse {
-  0% { transform: translateX(-50%); }
-  100% { transform: translateX(0%); }
+@keyframes backers-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
 }
 
-.animate-breathe         { animation: breathe 2s ease-in-out infinite; }
-.animate-fade-in         { animation: fade-in 200ms ease-out both; }
-.animate-toast-in        { animation: toast-in 200ms ease-out both; }
-.animate-marquee         { display: flex; width: max-content; animation: marquee 30s linear infinite; }
-.animate-marquee:hover   { animation-play-state: paused; }
-.animate-marquee-rev     { display: flex; width: max-content; animation: marquee-reverse 30s linear infinite; }
-.animate-marquee-rev:hover { animation-play-state: paused; }
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 22s linear infinite;
+}
+
+.backers-track {
+  display: flex;
+  width: max-content;
+  animation: backers-marquee 30s linear infinite;
+}
+
+.marquee-track:hover, .backers-track:hover {
+  animation-play-state: paused;
+}
+
+[dir="rtl"] .marquee-track, [dir="rtl"] .backers-track {
+  animation-direction: reverse;
+}
 
 /* ─── Skeleton Loader ──────────────────────────────────────────────────────── */
 .skeleton {
@@ -175,26 +178,12 @@ body::before {
   border-radius: 4px;
 }
 
-/* ─── Spotlight Card ───────────────────────────────────────────────────────── */
+/* ─── Standard Card ─────────────────────────────────────────────────────────── */
 .spotlight-card {
   position: relative;
   overflow: hidden;
-  transition: border-color 200ms ease;
+  transition: border-color 150ms ease;
 }
-.spotlight-card::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  border-radius: inherit;
-  background: radial-gradient(600px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
-    rgba(45,212,191,0.04), transparent 60%);
-  transition: opacity 300ms ease;
-  pointer-events: none;
-  z-index: 0;
-}
-.spotlight-card:hover::before { opacity: 1; }
-.spotlight-card > * { position: relative; z-index: 1; }
 
 /* ─── Agent Node styles ────────────────────────────────────────────────────── */
 .agent-ring-active {

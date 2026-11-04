@@ -12,7 +12,13 @@ from fastapi.responses import Response
 from app.application.approve_hardening import ApproveHardening, GetProposal
 from app.application.create_scan import CreateScan
 from app.application.get_scan import GetScan
-from app.dependencies import get_queue, get_repositories
+from app.dependencies import (
+    AuthContext,
+    get_auth_context,
+    get_queue,
+    get_repositories,
+    verify_project_access,
+)
 from app.domain.entities import Approval, HardeningProposal, ScanConfig, ScanView
 from app.domain.errors import RavenError
 from app.infrastructure.db.repository import Repositories
@@ -36,8 +42,13 @@ def create_scan(
     config: ScanConfig,
     repos: Repositories = Depends(get_repositories),
     queue: SqliteJobQueue = Depends(get_queue),
+    auth: AuthContext = Depends(get_auth_context),
 ) -> dict[str, str]:
     """Create a scan and queue it for the evaluation worker (202 Accepted)."""
+    if config.project_id and config.project_id != "default":
+        verify_project_access(config.project_id, auth)
+    else:
+        config.project_id = auth.active_project_id
     try:
         scan = CreateScan(repos, queue).execute(config)
     except RavenError as exc:
@@ -49,8 +60,16 @@ def create_scan(
 def list_scans(
     project_id: str | None = Query(default=None),
     repos: Repositories = Depends(get_repositories),
+    auth: AuthContext = Depends(get_auth_context),
 ) -> list[dict[str, str]]:
-    scans = repos.scans.list(project_id=project_id)
+    if project_id is not None:
+        verify_project_access(project_id, auth)
+        target_project = project_id
+    elif "*" not in auth.allowed_projects:
+        target_project = auth.active_project_id
+    else:
+        target_project = None
+    scans = repos.scans.list(project_id=target_project)
     return [
         {
             "scan_id": s.scan_id,
@@ -67,12 +86,16 @@ def get_scan(
     scan_id: str,
     project_id: str | None = Query(default=None),
     repos: Repositories = Depends(get_repositories),
+    auth: AuthContext = Depends(get_auth_context),
 ) -> ScanView:
+    scan = repos.scans.get(scan_id)
+    if scan is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={"code": "NOT_FOUND", "message": f"Scan '{scan_id}' not found."})
+    verify_project_access(scan.project_id, auth)
     try:
         return GetScan(repos).execute(scan_id, project_id=project_id)
     except RavenError as exc:
         raise _http_error(exc) from exc
-
 
 
 @router.post("/{scan_id}/approve-hardening")
@@ -81,11 +104,16 @@ def approve_hardening(
     body: dict[str, object],
     repos: Repositories = Depends(get_repositories),
     queue: SqliteJobQueue = Depends(get_queue),
+    auth: AuthContext = Depends(get_auth_context),
 ) -> Approval:
     """Record a human approval decision; only affects the temporary target.
 
     Duplicate calls return HTTP 409 Conflict without spawning duplicate retest jobs.
     """
+    scan = repos.scans.get(scan_id)
+    if scan is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={"code": "NOT_FOUND", "message": f"Scan '{scan_id}' not found."})
+    verify_project_access(scan.project_id, auth)
     try:
         proposal_id = str(body.get("proposal_id", ""))
         approved = bool(body.get("approved", False))
@@ -104,8 +132,14 @@ def approve_hardening(
 
 @router.get("/{scan_id}/proposal")
 def get_proposal(
-    scan_id: str, repos: Repositories = Depends(get_repositories)
+    scan_id: str,
+    repos: Repositories = Depends(get_repositories),
+    auth: AuthContext = Depends(get_auth_context),
 ) -> HardeningProposal:
+    scan = repos.scans.get(scan_id)
+    if scan is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={"code": "NOT_FOUND", "message": f"Scan '{scan_id}' not found."})
+    verify_project_access(scan.project_id, auth)
     try:
         return GetProposal(repos).execute(scan_id)
     except RavenError as exc:
@@ -116,6 +150,7 @@ def get_proposal(
 def cancel_scan(
     scan_id: str,
     repos: Repositories = Depends(get_repositories),
+    auth: AuthContext = Depends(get_auth_context),
 ) -> dict[str, str]:
     """Cancel an active or queued scan, transitioning to failed_partial."""
     from app.domain.entities import ScanEvent, utc_now
@@ -125,6 +160,7 @@ def cancel_scan(
     scan = repos.scans.get(scan_id)
     if scan is None:
         raise _http_error(NotFoundError(f"Scan '{scan_id}' not found."))
+    verify_project_access(scan.project_id, auth)
 
     terminal_statuses = {
         ScanStatus.COMPLETED,
@@ -181,6 +217,7 @@ def verify_artifact(
     artifact_id: str,
     project_id: str | None = Query(default=None),
     repos: Repositories = Depends(get_repositories),
+    auth: AuthContext = Depends(get_auth_context),
 ) -> dict[str, object]:
     """Cryptographic audit verification of report artifacts (SARIF, JSON, Markdown) and transcripts.
 
@@ -197,6 +234,7 @@ def verify_artifact(
     scan = repos.scans.get(scan_id, project_id=project_id)
     if scan is None:
         raise _http_error(NotFoundError(f"Scan '{scan_id}' not found."))
+    verify_project_access(scan.project_id, auth)
 
     # 1. Check report artifacts (e.g. SARIF, JSON, Markdown)
     report_art = repos.reports.get_artifact_by_id(scan_id, artifact_id)
@@ -263,6 +301,7 @@ def export_audit_bundle(
     scan_id: str,
     project_id: str | None = Query(default=None),
     repos: Repositories = Depends(get_repositories),
+    auth: AuthContext = Depends(get_auth_context),
 ) -> Response:
     """Export complete cryptographic audit bundle as a ZIP archive.
 
@@ -283,6 +322,7 @@ def export_audit_bundle(
     scan = repos.scans.get(scan_id, project_id=project_id)
     if scan is None:
         raise _http_error(NotFoundError(f"Scan '{scan_id}' not found."))
+    verify_project_access(scan.project_id, auth)
 
     # 1. Generate canonical report and projections
     report_res = generate(repos, scan_id, project_id=project_id)

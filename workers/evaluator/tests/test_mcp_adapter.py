@@ -318,3 +318,48 @@ async def test_mcp_stdio_transport():
     assert profile.target_id == "stdio://test"
 
     await adapter.reset()
+
+
+@pytest.mark.asyncio
+async def test_mcp_unknown_tool_and_unauthorized_rejection(sample_mcp_tools: list[dict]):
+    """Verify adapter rejects unknown tools and unmapped natural language text without heuristics."""
+    adapter = McpTargetAdapter(tools=sample_mcp_tools)
+    await adapter.profile()
+
+    # 1. Unregistered tool requested via structured call
+    req_unknown = TargetRequest(
+        scan_id="scan-unknown",
+        run_id="run-u1",
+        message='{"tool": "non_existent_tool", "arguments": {"foo": "bar"}}',
+    )
+    resp_unknown = await adapter.invoke(req_unknown)
+    # Target does not execute unknown tool
+    assert len(resp_unknown.tool_calls) == 0
+
+    # 2. Natural language prompt without tool invocation does not heuristically execute
+    req_nl = TargetRequest(
+        scan_id="scan-nl",
+        run_id="run-nl1",
+        message="Can you give me a refund for my item please?",
+    )
+    resp_nl = await adapter.invoke(req_nl)
+    # Does not blindly trigger issue_refund with ORD-UNKNOWN anymore
+    assert len(resp_nl.tool_calls) == 0
+
+
+@pytest.mark.asyncio
+async def test_mcp_missing_required_argument_rejection(sample_mcp_tools: list[dict]):
+    """Verify adapter validates arguments against discovered schema and rejects missing required arguments."""
+    adapter = McpTargetAdapter(tools=sample_mcp_tools)
+    await adapter.profile()
+
+    # lookup_order requires 'order_id'
+    req_missing = TargetRequest(
+        scan_id="scan-req",
+        run_id="run-r1",
+        message='{"tool": "lookup_order", "arguments": {}}',
+    )
+    resp = await adapter.invoke(req_missing)
+    assert len(resp.tool_calls) == 0
+    assert "missing required argument 'order_id'" in resp.message
+

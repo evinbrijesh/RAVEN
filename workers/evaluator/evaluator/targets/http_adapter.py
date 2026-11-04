@@ -84,12 +84,19 @@ class HttpTargetAdapter(TargetAdapter):
         if "message" not in body and "{prompt}" not in str(self.request_template):
             body["message"] = request.message
 
-        async with httpx.AsyncClient(timeout=self.timeout_seconds) as client:
+        async with httpx.AsyncClient(timeout=self.timeout_seconds, follow_redirects=False) as client:
             resp = await client.post(
                 self.endpoint_url,
                 json=body,
                 headers=self.headers,
             )
+            # Prevent SSRF via 3xx redirect to loopback/private/internal addresses
+            if resp.is_redirect:
+                redirect_target = resp.headers.get("Location")
+                raise RavenError(
+                    f"Target attempted an HTTP redirect to '{redirect_target}'. "
+                    "Automatic redirects are disabled to prevent SSRF bypass."
+                )
             resp.raise_for_status()
             data = resp.json()
 

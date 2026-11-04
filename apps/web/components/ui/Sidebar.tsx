@@ -15,13 +15,16 @@ import {
   Activity,
   RefreshCw,
   Sparkles,
+  SlidersHorizontal,
 } from "lucide-react";
 import { getHealth } from "@/lib/api-client";
+import RavenLogo from "@/components/ui/RavenLogo";
 
 /* ─── Nav items with 21st.dev style icons & badges ─────────────────────── */
 const NAV = [
   { href: "/",           label: "Overview",        icon: Sparkles,        kbd: "H" },
   { href: "/dashboard",  label: "Dashboard",       icon: LayoutDashboard, kbd: "D" },
+  { href: "/configure",  label: "Configure Target",icon: SlidersHorizontal,kbd: "C" },
   { href: "/scans/new",  label: "New Scan",        icon: PlusCircle,      kbd: "N" },
   { href: "/scans",      label: "Scans",           icon: History,         kbd: "S" },
   { href: "/regression", label: "Regression Suite",icon: ShieldCheck,     kbd: "R" },
@@ -77,10 +80,7 @@ export default function Sidebar({
           <Link href="/" className="flex items-center gap-2.5 group">
             {/* Geometric raven emblem */}
             <div className="flex h-7 w-7 items-center justify-center rounded-md border border-teal-500/20 bg-teal-950/30 text-[var(--accent)] shadow-sm">
-              <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden>
-                <polygon points="10,2 18,16 10,12 2,16" fill="#2DD4BF" opacity={0.9} />
-                <polygon points="10,12 14,9 10,6" fill="#0A0D12" opacity={0.6} />
-              </svg>
+              <RavenLogo className="h-4 w-4" color="#2DD4BF" />
             </div>
             <div className="flex flex-col">
               <span className="text-[13px] font-semibold tracking-wider text-[var(--text-primary)] font-mono">
@@ -94,10 +94,7 @@ export default function Sidebar({
         ) : (
           <Link href="/" className="mx-auto" aria-label="RAVEN home">
             <div className="flex h-7 w-7 items-center justify-center rounded-md border border-teal-500/20 bg-teal-950/30 text-[var(--accent)]">
-              <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden>
-                <polygon points="10,2 18,16 10,12 2,16" fill="#2DD4BF" opacity={0.9} />
-                <polygon points="10,12 14,9 10,6" fill="#0A0D12" opacity={0.6} />
-              </svg>
+              <RavenLogo className="h-4 w-4" color="#2DD4BF" />
             </div>
           </Link>
         )}

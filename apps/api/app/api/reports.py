@@ -16,7 +16,12 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.responses import PlainTextResponse
 
 from app.application.report.service import ReportResult, generate
-from app.dependencies import get_repositories
+from app.dependencies import (
+    AuthContext,
+    get_auth_context,
+    get_repositories,
+    verify_project_access,
+)
 from app.domain.errors import NotFoundError, RavenError
 from app.infrastructure.db.repository import Repositories
 
@@ -55,7 +60,15 @@ def get_report(
     download: bool = Query(default=False),
     project_id: str | None = Query(default=None),
     repos: Repositories = Depends(get_repositories),
+    auth: AuthContext = Depends(get_auth_context),
 ):
+    scan = repos.scans.get(scan_id, project_id=project_id)
+    if scan is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=NotFoundError(f"Scan '{scan_id}' not found.").to_payload(),
+        )
+    verify_project_access(scan.project_id, auth)
     if report_format not in _FORMATS:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,

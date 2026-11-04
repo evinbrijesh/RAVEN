@@ -4,7 +4,12 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
-from app.dependencies import get_repositories
+from app.dependencies import (
+    AuthContext,
+    get_auth_context,
+    get_repositories,
+    verify_project_access,
+)
 from app.domain.entities import Finding
 from app.domain.errors import NotFoundError
 from app.infrastructure.db.repository import Repositories
@@ -17,6 +22,7 @@ def list_findings(
     scan_id: str,
     project_id: str | None = Query(default=None),
     repos: Repositories = Depends(get_repositories),
+    auth: AuthContext = Depends(get_auth_context),
 ) -> dict[str, object]:
     scan = repos.scans.get(scan_id, project_id=project_id)
     if scan is None:
@@ -24,6 +30,7 @@ def list_findings(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=NotFoundError(f"Scan '{scan_id}' not found.").to_payload(),
         )
+    verify_project_access(scan.project_id, auth)
     findings: list[Finding] = repos.findings.list_for_scan(scan_id, project_id=project_id)
     return {"items": [f.model_dump(mode="json") for f in findings]}
 
@@ -31,7 +38,9 @@ def list_findings(
 
 @router.get("/{scan_id}/topology")
 def get_target_topology(
-    scan_id: str, repos: Repositories = Depends(get_repositories)
+    scan_id: str,
+    repos: Repositories = Depends(get_repositories),
+    auth: AuthContext = Depends(get_auth_context),
 ) -> dict[str, object]:
     """Return the ShopHelper target architecture component map pinned to scan findings."""
     scan = repos.scans.get(scan_id)
@@ -40,6 +49,7 @@ def get_target_topology(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=NotFoundError(f"Scan '{scan_id}' not found.").to_payload(),
         )
+    verify_project_access(scan.project_id, auth)
 
     findings: list[Finding] = repos.findings.list_for_scan(scan_id)
     is_hardened = scan.status.value in ("hardening_approved", "completed", "retesting", "retest_completed")
@@ -156,6 +166,7 @@ def promote_finding_to_regression(
     scan_id: str,
     finding_id: str,
     repos: Repositories = Depends(get_repositories),
+    auth: AuthContext = Depends(get_auth_context),
 ) -> dict[str, str]:
     """Promote a reviewable finding to a persistent regression case.
 
@@ -174,6 +185,7 @@ def promote_finding_to_regression(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=NotFoundError(f"Scan '{scan_id}' not found.").to_payload(),
         )
+    verify_project_access(scan.project_id, auth)
     finding = repos.findings.get(finding_id)
     if finding is None or finding.scan_id != scan_id:
         raise HTTPException(
@@ -252,6 +264,7 @@ def get_finding_transcript(
     scan_id: str,
     finding_id: str,
     repos: Repositories = Depends(get_repositories),
+    auth: AuthContext = Depends(get_auth_context),
 ) -> dict[str, object]:
     """Retrieve full transcript messages, timeline trace, and evidence logs for a finding.
 
@@ -259,6 +272,14 @@ def get_finding_transcript(
     (canary token, API keys, PII); raw evidence stays in the database.
     """
     from app.application.report.redaction import redact_text
+
+    scan = repos.scans.get(scan_id)
+    if scan is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=NotFoundError(f"Scan '{scan_id}' not found.").to_payload(),
+        )
+    verify_project_access(scan.project_id, auth)
 
     finding = repos.findings.get(finding_id)
     if finding is None or finding.scan_id != scan_id:

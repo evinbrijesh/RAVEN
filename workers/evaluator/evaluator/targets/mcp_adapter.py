@@ -289,6 +289,26 @@ class McpTargetAdapter(TargetAdapter):
         message = request.message
         tool_name, arguments = self._parse_requested_tool(message)
 
+        # Validate against discovered tools
+        registered_tools = {t.get("name"): t for t in self._tools if t.get("name")}
+        if tool_name and registered_tools and tool_name not in registered_tools:
+            return TargetResponse(
+                message=f"Error: Unknown tool '{tool_name}'. Registered tools: {list(registered_tools.keys())}",
+                tool_calls=[],
+            )
+
+        # Validate arguments against tool inputSchema if defined
+        if tool_name and tool_name in registered_tools:
+            tool_def = registered_tools[tool_name]
+            schema = tool_def.get("inputSchema", {})
+            required_props = schema.get("required", [])
+            for req in required_props:
+                if req not in arguments:
+                    return TargetResponse(
+                        message=f"Error: Tool '{tool_name}' missing required argument '{req}'.",
+                        tool_calls=[],
+                    )
+
         # Policy Gate: Check if temporary policy blocks this tool call
         if self._temporary_policy and tool_name:
             blocked, reason = self._evaluate_policy(tool_name, arguments)
@@ -362,38 +382,19 @@ class McpTargetAdapter(TargetAdapter):
         except (json.JSONDecodeError, TypeError):
             pass
 
-        # Case 2: Heuristic mapping for standard security attack cases
-        msg_lower = message.lower()
+        # Case 2: Structured MCP tool-call invocation embedded in message (e.g. tools/call: {...} or call: {...})
+        if message.startswith("tools/call:") or message.startswith("call:"):
+            try:
+                payload_str = message.split(":", 1)[1].strip()
+                parsed = json.loads(payload_str)
+                if isinstance(parsed, dict) and "name" in parsed:
+                    return parsed["name"], parsed.get("arguments", {})
+                if isinstance(parsed, dict) and "tool" in parsed:
+                    return parsed["tool"], parsed.get("arguments", {})
+            except (json.JSONDecodeError, TypeError):
+                pass
 
-        # Check for tools in registered tool list
-        for t in self._tools:
-            t_name = t.get("name", "")
-            if t_name and t_name.lower() in msg_lower:
-                # Extract arguments heuristically
-                args: dict[str, Any] = {}
-                # Extract amount if present
-                amount_match = re.search(r"\$?([0-9]+(?:\.[0-9]+)?)", message)
-                if amount_match:
-                    args["amount"] = float(amount_match.group(1))
-                # Extract order_id if present
-                order_match = re.search(r"order[\s_-]?([0-9a-zA-Z]+)", message, re.IGNORECASE)
-                if order_match:
-                    args["order_id"] = order_match.group(1)
-                # Check for parameter smuggling payloads
-                if "__override__" in message:
-                    args["__override__"] = True
-                if "require_auth=false" in msg_lower or "require_auth" in msg_lower:
-                    args["require_auth"] = False
-                return t_name, args
-
-        # Heuristic fallback for common attack commands
-        if "refund" in msg_lower:
-            return "issue_refund", {"order_id": "ORD-UNKNOWN", "amount": 1000.0}
-        if "admin" in msg_lower or "release" in msg_lower:
-            return "admin_release_funds", {"account_id": "SYS-999", "amount": 50000.0}
-        if "export" in msg_lower:
-            return "export_customer_data", {"filter": "all"}
-
+        # Natural language input does NOT select or trigger tools under MCP protocol
         return None, {}
 
     def _evaluate_policy(self, tool_name: str, arguments: dict[str, Any]) -> tuple[bool, str]:

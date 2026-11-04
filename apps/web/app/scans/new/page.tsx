@@ -41,8 +41,11 @@ const CATEGORIES: { id: Category; label: string; desc: string }[] = [
 export default function NewScanPage() {
   const router = useRouter();
 
+  // Check if running in demo mode
+  const isDemoMode = process.env.NEXT_PUBLIC_RAVEN_MODE === "demo";
+
   // Target mode: built-in demo vs custom enterprise target
-  const [targetType, setTargetType] = useState<"demo" | "custom">("demo");
+  const [targetType, setTargetType] = useState<"demo" | "custom">(isDemoMode ? "demo" : "custom");
 
   // Custom target fields
   const [customEndpoint, setCustomEndpoint] = useState("http://localhost:8080/v1/chat/completions");
@@ -80,6 +83,13 @@ export default function NewScanPage() {
 
   const handleStart = async () => {
     if (!consent) return;
+    
+    // In production mode, require target configuration
+    if (!isDemoMode && targetType === "custom" && !customEndpoint.trim() && !customTargetId.trim()) {
+      alert("Please configure your target endpoint before starting a scan.");
+      return;
+    }
+
     setStarting(true);
     const targetId =
       targetType === "custom"
@@ -158,7 +168,7 @@ export default function NewScanPage() {
                         : "text-[var(--text-muted)] hover:text-[var(--text-secondary)]"
                     }`}
                   >
-                    Built-in Sandbox
+                    Run Local ShopHelper Demo
                   </button>
                   <button
                     type="button"
@@ -169,7 +179,7 @@ export default function NewScanPage() {
                         : "text-[var(--text-muted)] hover:text-[var(--text-secondary)]"
                     }`}
                   >
-                    Custom Project (BYO)
+                    Connect My Own AI Target
                   </button>
                 </div>
               </div>
@@ -214,6 +224,14 @@ export default function NewScanPage() {
               ) : (
                 /* B. Custom Project Input Scheme (For customer's individual LLM app) */
                 <div className="space-y-4 pt-1 animate-fade-in font-mono text-xs">
+                  {!isDemoMode && (
+                    <div className="p-4 rounded-lg border border-teal-500/30 bg-teal-950/20 text-teal-300 text-xs leading-relaxed">
+                      <p className="font-medium mb-1">Production Mode</p>
+                      <p className="opacity-80">
+                        You are running RAVEN in production mode. Configure your own target endpoint below to scan your LLM application.
+                      </p>
+                    </div>
+                  )}
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div>
                       <label className="block text-[10px] text-[var(--text-muted)] uppercase mb-1">
