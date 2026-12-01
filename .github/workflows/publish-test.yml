@@ -20,7 +20,7 @@ jobs:
         uses: astral-sh/setup-uv@v5
 
       - name: Build raven-test
-        run: uv build --wheel --directory workers/evaluator --out-dir dist
+        run: uv build --wheel --directory workers/evaluator --out-dir "${{ github.workspace }}/dist"
 
       - name: Publish to PyPI
         uses: pypa/gh-action-pypi-publish@release/v1

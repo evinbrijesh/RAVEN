@@ -20,7 +20,7 @@ jobs:
         uses: astral-sh/setup-uv@v5
 
       - name: Build raven-shield
-        run: uv build --directory packages/raven-shield --out-dir dist
+        run: uv build --directory packages/raven-shield --out-dir "${{ github.workspace }}/dist"
 
       - name: Publish to PyPI
         uses: pypa/gh-action-pypi-publish@release/v1
