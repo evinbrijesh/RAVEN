@@ -21,6 +21,12 @@ dependencies = [
     "pyyaml>=6.0",
 ]
 
+[project.urls]
+Homepage = "https://github.com/evinbrijesh/RAVEN"
+Documentation = "https://github.com/evinbrijesh/RAVEN/blob/main/workers/evaluator/README.md"
+Repository = "https://github.com/evinbrijesh/RAVEN.git"
+Issues = "https://github.com/evinbrijesh/RAVEN/issues"
+
 [project.scripts]
 raven-test = "evaluator.cli:main"
 

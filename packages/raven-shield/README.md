@@ -1,10 +1,10 @@
 # 🛡️ raven-shield
 
-[![PyPI Version](https://img.shields.io/badge/pypi-v1.0.0-blue.svg?style=for-the-badge)](https://pypi.org/project/raven-shield/)
+[![PyPI Version](https://img.shields.io/badge/pypi-v1.0.1-blue.svg?style=for-the-badge)](https://pypi.org/project/raven-shield/)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-brightgreen.svg?style=for-the-badge)](https://www.python.org/)
 [![Zero Heavy Dependencies](https://img.shields.io/badge/dependencies-zero%20heavy-indigo.svg?style=for-the-badge)](pyproject.toml)
 [![Test Coverage](https://img.shields.io/badge/coverage-100%25-emerald.svg?style=for-the-badge)](https://github.com/evinbrijesh/RAVEN)
-[![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg?style=for-the-badge)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg?style=for-the-badge)](https://github.com/evinbrijesh/RAVEN/blob/main/LICENSE)
 
 **Deterministic, fail-closed runtime policy gateway and security guardrails for LLM tool calling.**
 
@@ -367,4 +367,4 @@ gateway.register_condition("business_hours_only", check_business_hours)
 
 ## 📄 License
 
-Licensed under the [MIT License](LICENSE). Maintained by the RAVEN Frontier AI Security Team.
+Licensed under the [MIT License](https://github.com/evinbrijesh/RAVEN/blob/main/LICENSE). Maintained by the RAVEN Frontier AI Security Team.

@@ -3,7 +3,19 @@ name = "raven-core"
 version = "1.0.1"
 description = "RAVEN FastAPI control plane"
 readme = "README.md"
+license = "MIT"
+authors = [{ name = "RAVEN Security Team", email = "security@raven-ai.dev" }]
 requires-python = ">=3.12"
+keywords = ["llm-security", "ai-agent", "fastapi", "red-teaming", "sarif", "owasp-llm"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Security",
+]
 dependencies = [
     "fastapi>=0.115",
     "uvicorn[standard]>=0.30",
@@ -11,6 +23,12 @@ dependencies = [
     "pydantic-settings>=2.5",
     "httpx>=0.27",
 ]
+
+[project.urls]
+Homepage = "https://github.com/evinbrijesh/RAVEN"
+Documentation = "https://github.com/evinbrijesh/RAVEN/blob/main/apps/api/README.md"
+Repository = "https://github.com/evinbrijesh/RAVEN.git"
+Issues = "https://github.com/evinbrijesh/RAVEN/issues"
 
 [dependency-groups]
 dev = ["pytest>=8", "ruff>=0.6"]
