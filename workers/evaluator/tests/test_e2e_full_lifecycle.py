@@ -21,11 +21,11 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
-from app.application.catalog import load_catalog_case
-from app.application.report.service import generate as generate_report
-from app.domain.entities import Approval, Scan, ScanConfig
-from app.domain.enums import FindingLabel, ScanStatus, TestRunKind
-from app.domain.value_objects import TargetRef
+from raven_core.application.catalog import load_catalog_case
+from raven_core.application.report.service import generate as generate_report
+from raven_core.domain.entities import Approval, Scan, ScanConfig
+from raven_core.domain.enums import FindingLabel, ScanStatus, TestRunKind
+from raven_core.domain.value_objects import TargetRef
 
 from evaluator.cli import build_parser, run_cli
 from evaluator.config import clear_settings_cache

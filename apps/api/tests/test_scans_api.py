@@ -12,8 +12,8 @@ def test_health(client: TestClient) -> None:
 
 
 def test_endpoints_scans_module_compatibility() -> None:
-    import app.api.endpoints.scans as endpoint_scans
-    import app.api.scans as legacy_scans
+    import raven_core.api.endpoints.scans as endpoint_scans
+    import raven_core.api.scans as legacy_scans
 
     assert endpoint_scans.router is legacy_scans.router
     assert endpoint_scans.approve_hardening is legacy_scans.approve_hardening
@@ -96,7 +96,7 @@ def test_approve_requires_awaiting_approval_status(
     # Seed a real proposal directly (worker engine normally creates it).
     from datetime import UTC, datetime
 
-    from app.domain.entities import HardeningProposal
+    from raven_core.domain.entities import HardeningProposal
 
     repos = client.app.state.repos
     repos.proposals.save(
@@ -134,8 +134,8 @@ def test_report_sarif_export(client: TestClient, valid_scan_payload: dict) -> No
 def test_approve_hardening_idempotency_and_rejection(
     client: TestClient, valid_scan_payload: dict
 ) -> None:
-    from app.domain.entities import HardeningProposal
-    from app.domain.enums import ScanStatus
+    from raven_core.domain.entities import HardeningProposal
+    from raven_core.domain.enums import ScanStatus
 
     scan_id = client.post("/api/scans", json=valid_scan_payload).json()["scan_id"]
     repos = client.app.state.repos

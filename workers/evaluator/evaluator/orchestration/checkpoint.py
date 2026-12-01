@@ -11,7 +11,6 @@ import sqlite3
 from collections.abc import AsyncIterator, Iterator, Sequence
 from typing import Any
 
-from app.infrastructure.db.sqlite import Database
 from langchain_core.runnables import RunnableConfig
 from langgraph.checkpoint.base import (
     WRITES_IDX_MAP,
@@ -23,6 +22,7 @@ from langgraph.checkpoint.base import (
     get_checkpoint_id,
     get_checkpoint_metadata,
 )
+from raven_core.infrastructure.db.sqlite import Database
 
 
 class SqliteCheckpointSaver(BaseCheckpointSaver):

@@ -12,10 +12,10 @@ import asyncio
 from pathlib import Path
 
 import pytest
-from app.config import get_settings
-from app.domain.enums import ScanStatus
-from app.main import create_app
 from fastapi.testclient import TestClient
+from raven_core.config import get_settings
+from raven_core.domain.enums import ScanStatus
+from raven_core.main import create_app
 
 from evaluator.worker import _worker_slot, process_job
 
@@ -185,7 +185,7 @@ async def test_worker_slot_unhandled_exception_marks_scan_failed_fatal(soak_env)
 
     # Enqueue a test scan
     scan_id = "scan_crash_test_1"
-    from app.domain.entities import Scan, ScanConfig, TargetRef
+    from raven_core.domain.entities import Scan, ScanConfig, TargetRef
     scan = Scan(
         scan_id=scan_id,
         target=TargetRef(target_id="shophelper-local"),

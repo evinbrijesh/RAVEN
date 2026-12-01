@@ -11,7 +11,7 @@
 - MCP in-process and stdio structured dispatch
 - Deterministic evidence checks
 - Human approval and retesting
-- raven-guard runtime policies
+- raven-shield runtime policies
 - CLI and SARIF regression output
 - Selected OWASP LLM 2025 mappings
 
@@ -43,7 +43,7 @@
   - Token-derived project authorization (Bearer token / API key mapping to tenant project IDs).
   - Startup safeguard: Refuses network binding (`0.0.0.0`) in production/staging environments if authentication is disabled.
 - **Runtime Guardrails**:
-  - `raven-guard`: Python SDK middleware enforcing tool call schema validation, canary egress scrubbing, and rate limits.
+  - `raven-shield`: Python SDK middleware enforcing tool call schema validation, canary egress scrubbing, and rate limits.
 
 ---
 

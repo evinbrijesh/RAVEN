@@ -31,8 +31,8 @@ Instead of diffusing engineering focus across arbitrary targets and dozens of mo
    - Official GitHub Action (`actions/raven-security-scan`) with PR annotations and SARIF 2.1.0 upload.
    - Gating on high-severity regressions and utility drop.
 
-3. **Week 3 (Days 15–21): Standalone Runtime PolicyGateway SDK (`raven-guard`)**
-   - Package extraction of the PolicyGateway into a standalone PyPI package (`raven-guard`).
+3. **Week 3 (Days 15–21): Standalone Runtime PolicyGateway SDK (`raven-shield`)**
+   - Package extraction of the PolicyGateway into a standalone PyPI package (`raven-shield`).
    - Zero-overhead, fail-closed runtime tool authorization engine.
    - Native Python decorators and LangChain/LangGraph middlewares (`@gateway.protect`).
    - Financial limits, parameter validation, and structured audit logs.

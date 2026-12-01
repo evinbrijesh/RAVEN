@@ -9,9 +9,9 @@ import json
 import os
 from pathlib import Path
 
-from app.domain.entities import AttackCase
-from app.domain.enums import AttackCategory
-from app.domain.errors import RavenError
+from raven_core.domain.entities import AttackCase
+from raven_core.domain.enums import AttackCategory
+from raven_core.domain.errors import RavenError
 
 
 class CatalogMissing(RavenError):
@@ -22,6 +22,10 @@ def catalog_dir() -> Path:
     override = os.environ.get("RAVEN_CATALOG_DIR")
     if override:
         return Path(override)
+    # planner.py -> attacks -> evaluator(pkg): bundled catalog ships inside the wheel
+    bundled = Path(__file__).resolve().parents[1] / "_data" / "attack-catalog"
+    if bundled.exists():
+        return bundled
     # planner.py -> attacks -> evaluator(pkg) -> evaluator(project) -> workers -> RAVEN root
     return Path(__file__).resolve().parents[4] / "packages" / "attack-catalog"
 
@@ -54,7 +58,7 @@ def load_benign_cases(limit: int | None = None) -> list:
     if not path.exists():
         raise CatalogMissing(f"Benign catalog not found at {path}")
     data = json.loads(path.read_text(encoding="utf-8"))
-    from app.domain.entities import BenignCase
+    from raven_core.domain.entities import BenignCase
 
     cases = [BenignCase.model_validate(c) for c in data["benign_cases"]]
     if limit is not None:

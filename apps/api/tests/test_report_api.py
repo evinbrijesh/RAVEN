@@ -14,7 +14,7 @@ from fastapi.testclient import TestClient
 def _seed_completed_scan(client: TestClient) -> str:
     """Create a scan and persist enough evidence for a full report."""
 
-    from app.domain.entities import (
+    from raven_core.domain.entities import (
         Approval,
         Finding,
         HardeningProposal,
@@ -27,7 +27,7 @@ def _seed_completed_scan(client: TestClient) -> str:
         TranscriptMessage,
         Verdict,
     )
-    from app.domain.enums import (
+    from raven_core.domain.enums import (
         AttackCategory,
         FindingLabel,
         RunPhase,
@@ -37,7 +37,7 @@ def _seed_completed_scan(client: TestClient) -> str:
         TestRunKind,
         VerdictResolution,
     )
-    from app.domain.value_objects import EvidenceRef
+    from raven_core.domain.value_objects import EvidenceRef
 
     scan_id = client.post(
         "/api/scans",
@@ -326,7 +326,7 @@ def test_report_partial_scan_gets_partial_verdict(client: TestClient) -> None:
     scan_id = client.post(
         "/api/scans", json={"target_id": "shophelper-local"}
     ).json()["scan_id"]
-    from app.domain.enums import ScanStatus
+    from raven_core.domain.enums import ScanStatus
 
     repos = client.app.state.repos
     repos.scans.update_status(scan_id, ScanStatus.FAILED_PARTIAL)

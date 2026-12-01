@@ -134,7 +134,7 @@ The graph uses a strongly-typed state model defined in [`evaluator.orchestration
     - Promotes verified mitigated findings into target's continuous regression suite.
     - Idempotently updates `regressions` table.
 13. **`generate_reports`**:
-    - Idempotently renders JSON, Markdown, and SARIF 2.1.0 via `app.application.report.service.generate`.
+    - Idempotently renders JSON, Markdown, and SARIF 2.1.0 via `raven_core.application.report.service.generate`.
     - Updates scan to terminal state and emits `SCAN_COMPLETED`.
 
 ---

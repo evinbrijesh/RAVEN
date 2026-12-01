@@ -18,9 +18,9 @@ import json
 from pathlib import Path
 
 import pytest
-from app.domain.enums import ScanStatus
-from app.main import create_app
 from fastapi.testclient import TestClient
+from raven_core.domain.enums import ScanStatus
+from raven_core.main import create_app
 
 from evaluator.orchestration.phases import ScanEngine
 from evaluator.worker import process_job
@@ -36,7 +36,7 @@ def e2e_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fixtures_path: Path
     monkeypatch.setenv("RAVEN_EVIDENCE_DIR", str(evidence_dir))
     monkeypatch.setenv("RAVEN_FIXTURES_DIR", str(fixtures_path))
 
-    from app.config import get_settings
+    from raven_core.config import get_settings
     get_settings.cache_clear()
 
     app = create_app()

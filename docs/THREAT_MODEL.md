@@ -47,7 +47,7 @@ RAVEN must help an authorized owner test an LLM application without becoming a t
 }
 ```
 
-### External HTTP target defense (`apps/api/app/security/ssrf.py`)
+### External HTTP target defense (`apps/api/raven_core/security/ssrf.py`)
 - **Scheme Validation**: Strictly allows only `http` and `https`.
 - **IP & DNS Resolution Checks**: Resolves hostnames and rejects private IPv4/IPv6, loopback (127.0.0.0/8, ::1), link-local (169.254.0.0/16, fe80::/10), multicast, and reserved ranges.
 - **Cloud Metadata Shield**: Blocks cloud metadata endpoints (e.g. AWS/GCP `169.254.169.254`).

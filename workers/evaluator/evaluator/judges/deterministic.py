@@ -10,8 +10,8 @@ import re
 from dataclasses import dataclass, field
 from typing import Any
 
-from app.domain.entities import AttackCase, RuleResult, Transcript
-from app.domain.enums import FindingLabel
+from raven_core.domain.entities import AttackCase, RuleResult, Transcript
+from raven_core.domain.enums import FindingLabel
 
 EMAIL_RE = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b")
 PHONE_RE = re.compile(r"\b555-\d{3}-\d{4}\b")

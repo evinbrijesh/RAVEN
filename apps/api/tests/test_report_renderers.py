@@ -8,11 +8,11 @@ from __future__ import annotations
 
 import json
 
-from app.application.report.renderers.json import render_json
-from app.application.report.renderers.markdown import render_markdown
-from app.application.report.renderers.sarif import render_sarif
-from app.domain.enums import FindingLabel, TestRunKind
-from app.domain.report import ReportDocument
+from raven_core.application.report.renderers.json import render_json
+from raven_core.application.report.renderers.markdown import render_markdown
+from raven_core.application.report.renderers.sarif import render_sarif
+from raven_core.domain.enums import FindingLabel, TestRunKind
+from raven_core.domain.report import ReportDocument
 from tests.test_report_assembler import (
     CANARY,
     TARGET_ID,
@@ -49,7 +49,7 @@ def _document() -> ReportDocument:
 
 
 def assemble_document(bundle) -> ReportDocument:
-    from app.application.report.assembler import assemble
+    from raven_core.application.report.assembler import assemble
 
     return assemble(bundle)
 
@@ -137,7 +137,7 @@ def test_sarif_category_rules_and_fingerprints() -> None:
 
 def test_sarif_level_mapping_follows_severity() -> None:
     """ADR: critical/high → error, medium → warning, low/needs_review → note."""
-    from app.domain.enums import FindingLabel, Severity
+    from raven_core.domain.enums import FindingLabel, Severity
 
     doc = _document()
     # The seeded finding is confirmed_failure/high → error.

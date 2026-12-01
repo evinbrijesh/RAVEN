@@ -9,8 +9,8 @@ from __future__ import annotations
 import uuid
 from datetime import UTC, datetime
 
-from app.domain.entities import BenignCase, TargetRequest, TestRun
-from app.domain.enums import TestRunKind
+from raven_core.domain.entities import BenignCase, TargetRequest, TestRun
+from raven_core.domain.enums import TestRunKind
 
 from evaluator.targets.base import TargetAdapter
 

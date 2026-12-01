@@ -33,9 +33,11 @@ import logging
 import uuid
 from typing import TYPE_CHECKING, Any
 
-from app.application.catalog import load_catalog_case
-from app.application.report.service import generate as generate_report
-from app.domain.entities import (
+from langgraph.graph import END, START, StateGraph
+from langgraph.types import interrupt
+from raven_core.application.catalog import load_catalog_case
+from raven_core.application.report.service import generate as generate_report
+from raven_core.domain.entities import (
     Approval,
     Finding,
     HardeningProposal,
@@ -44,17 +46,15 @@ from app.domain.entities import (
     TestRun,
     utc_now,
 )
-from app.domain.enums import (
+from raven_core.domain.enums import (
     EventKind,
     FindingLabel,
     RunPhase,
     ScanStatus,
     TestRunKind,
 )
-from app.domain.errors import RavenError
-from app.security.limits import validate_scan_config
-from langgraph.graph import END, START, StateGraph
-from langgraph.types import interrupt
+from raven_core.domain.errors import RavenError
+from raven_core.security.limits import validate_scan_config
 
 from evaluator.attacks.recon import ReconAgent
 from evaluator.hardening.policy_compiler import PolicyCompiler

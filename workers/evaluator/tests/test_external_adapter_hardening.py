@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import pytest
-from app.domain.entities import PolicyCandidate, Scan, ScanConfig
-from app.domain.enums import ScanStatus
-from app.domain.value_objects import TargetRef
+from raven_core.domain.entities import PolicyCandidate, Scan, ScanConfig
+from raven_core.domain.enums import ScanStatus
+from raven_core.domain.value_objects import TargetRef
 
 from evaluator.orchestration.phases import ScanEngine
 from evaluator.targets.http_adapter import HttpTargetAdapter, TargetHardeningNotSupported
@@ -13,7 +13,7 @@ from evaluator.targets.http_adapter import HttpTargetAdapter, TargetHardeningNot
 
 @pytest.fixture(autouse=True)
 def bypass_dns_in_unit_tests(monkeypatch):
-    monkeypatch.setattr("app.security.ssrf.validate_target_url", lambda url, **kw: None)
+    monkeypatch.setattr("raven_core.security.ssrf.validate_target_url", lambda url, **kw: None)
     monkeypatch.setattr("evaluator.targets.http_adapter.validate_target_url", lambda url, **kw: None)
 
 
@@ -68,7 +68,7 @@ async def test_retest_on_evaluation_only_completes_without_retest(repos, monkeyp
     repos.scans.create(scan)
 
     # Seed a proposal so run_retest has one
-    from app.domain.entities import HardeningProposal
+    from raven_core.domain.entities import HardeningProposal
     repos.proposals.save(
         HardeningProposal(
             proposal_id="prop_ext_1",

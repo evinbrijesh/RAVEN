@@ -2,7 +2,7 @@
 
 import concurrent.futures
 
-from app.domain.entities import (
+from raven_core.domain.entities import (
     HardeningProposal,
     Scan,
     ScanConfig,
@@ -10,8 +10,8 @@ from app.domain.entities import (
     TranscriptMessage,
     utc_now,
 )
-from app.domain.enums import AttackCategory, RunPhase, ScanStatus
-from app.security import compute_sha256
+from raven_core.domain.enums import AttackCategory, RunPhase, ScanStatus
+from raven_core.security import compute_sha256
 
 
 def _seed_scan_awaiting_approval(repos, scan_id="scan_concurrency", proposal_id="prop_conc"):

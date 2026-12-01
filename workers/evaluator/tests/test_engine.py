@@ -11,9 +11,9 @@ import uuid
 from pathlib import Path
 
 import pytest
-from app.domain.entities import Scan, ScanConfig
-from app.domain.enums import FindingLabel, ScanStatus, TestRunKind
-from app.domain.value_objects import TargetRef
+from raven_core.domain.entities import Scan, ScanConfig
+from raven_core.domain.enums import FindingLabel, ScanStatus, TestRunKind
+from raven_core.domain.value_objects import TargetRef
 
 from evaluator.orchestration.phases import ScanEngine
 

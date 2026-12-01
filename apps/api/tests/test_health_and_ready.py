@@ -29,8 +29,8 @@ def test_ready_endpoint_healthy(client: TestClient) -> None:
 def test_ready_endpoint_unmigrated_returns_503(client: TestClient, monkeypatch) -> None:
     import tempfile
 
-    from app.infrastructure.db.repository import Repositories
-    from app.infrastructure.db.sqlite import Database
+    from raven_core.infrastructure.db.repository import Repositories
+    from raven_core.infrastructure.db.sqlite import Database
 
     # Fresh unmigrated empty sqlite database
     empty_db = Database(tempfile.mktemp(suffix=".db"))

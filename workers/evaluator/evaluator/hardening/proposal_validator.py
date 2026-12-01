@@ -8,8 +8,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from app.domain.entities import HardeningProposal
-from app.domain.errors import UnsafeOperation
+from raven_core.domain.entities import HardeningProposal
+from raven_core.domain.errors import UnsafeOperation
 
 from evaluator.hardening.policy_compiler import POLICY_TOOL_ALLOWLIST
 

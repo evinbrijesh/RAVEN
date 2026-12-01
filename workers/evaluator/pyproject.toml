@@ -17,7 +17,7 @@ classifiers = [
     "Topic :: Security",
 ]
 dependencies = [
-    "raven-api",
+    "raven-core",
     "pyyaml>=6.0",
 ]
 
@@ -25,7 +25,7 @@ dependencies = [
 raven-test = "evaluator.cli:main"
 
 [tool.uv.sources]
-raven-api = { workspace = true }
+raven-core = { workspace = true }
 
 [dependency-groups]
 dev = ["pytest>=8", "pytest-asyncio>=0.24", "ruff>=0.6"]
@@ -36,6 +36,13 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["evaluator"]
+
+# Wheel-only distribution: catalog + fixtures are force-included from outside
+# the project root, which cannot survive the sdist -> wheel rebuild path.
+# Publish with `uv build --wheel`.
+[tool.hatch.build.targets.wheel.force-include]
+"../../packages/attack-catalog" = "evaluator/_data/attack-catalog"
+"../../fixtures/shophelper" = "evaluator/_data/fixtures/shophelper"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

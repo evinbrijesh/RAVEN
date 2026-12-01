@@ -6,7 +6,7 @@ import io
 import json
 import zipfile
 
-from app.domain.entities import (
+from raven_core.domain.entities import (
     Finding,
     HardeningProposal,
     Scan,
@@ -17,7 +17,7 @@ from app.domain.entities import (
     TranscriptMessage,
     utc_now,
 )
-from app.domain.enums import (
+from raven_core.domain.enums import (
     AttackCategory,
     EventKind,
     FindingLabel,
@@ -26,7 +26,7 @@ from app.domain.enums import (
     ScanStatus,
     Severity,
 )
-from app.security import compute_sha256
+from raven_core.security import compute_sha256
 
 
 def _seed_completed_scan(repos, scan_id: str = "scan_stream_test"):

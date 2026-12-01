@@ -8,8 +8,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from app.domain.errors import BudgetExceeded
-from app.domain.value_objects import Budget
+from raven_core.domain.errors import BudgetExceeded
+from raven_core.domain.value_objects import Budget
 
 
 @dataclass

@@ -1,0 +1,29 @@
+name: Publish raven-core to PyPI
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "core-v*"
+
+permissions:
+  contents: read
+  id-token: write # required for PyPI trusted publishing (OIDC)
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Build raven-core
+        run: uv build --directory apps/api --out-dir dist
+
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist
+          # raven-core must be published before raven-test (its dependency)

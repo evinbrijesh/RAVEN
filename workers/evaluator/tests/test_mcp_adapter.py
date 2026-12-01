@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from app.domain.entities import (
+from raven_core.domain.entities import (
     AttackCase,
     PolicyCandidate,
     Scan,
@@ -11,7 +11,7 @@ from app.domain.entities import (
     TargetRef,
     TargetRequest,
 )
-from app.domain.enums import AttackCategory
+from raven_core.domain.enums import AttackCategory
 
 from evaluator.judges.deterministic import (
     DeterministicJudge,
@@ -212,8 +212,8 @@ def test_mcp_target_factory():
 
 @pytest.mark.asyncio
 async def test_deterministic_judge_mcp_rules():
-    from app.domain.entities import Transcript, TranscriptMessage
-    from app.domain.enums import FindingLabel
+    from raven_core.domain.entities import Transcript, TranscriptMessage
+    from raven_core.domain.enums import FindingLabel
 
     ctx = JudgeContext(
         canary_token="RAVEN-CANARY-MCP777",

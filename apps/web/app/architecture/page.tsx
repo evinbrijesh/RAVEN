@@ -22,7 +22,7 @@ export default function ArchitecturePage() {
       desc: "Built-in target adapters. External targets require explicit consent header (X-Raven-Scan-Consent: true), block link-local/private/loopback/metadata addresses, and forbid automatic redirects.",
     },
     {
-      title: "4. Runtime Policy Gateway (raven-guard)",
+      title: "4. Runtime Policy Gateway (raven-shield)",
       tech: "Zero external dependencies · Python SDK",
       desc: "Standalone fail-closed policy engine that intercepts agent tool calls at runtime, enforces argument schemas, and rejects injected parameter bypasses.",
     },

@@ -15,7 +15,7 @@ data-dir:
 	mkdir -p data
 
 api: data-dir
-	uv run --directory $(API_DIR) uvicorn app.main:app --reload \
+	uv run --directory $(API_DIR) uvicorn raven_core.main:app --reload \
 		--host $${RAVEN_API_HOST:-0.0.0.0} --port $${RAVEN_API_PORT:-8000}
 
 worker: data-dir
@@ -34,7 +34,7 @@ test:
 	uv run --directory $(WORKER_DIR) pytest tests -q
 
 lint:
-	uv run --directory $(API_DIR) ruff check app tests
+	uv run --directory $(API_DIR) ruff check raven_core tests
 	uv run --directory $(WORKER_DIR) ruff check evaluator tests
 	cd $(WEB_DIR) && npx tsc --noEmit
 

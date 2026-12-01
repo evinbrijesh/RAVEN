@@ -8,9 +8,9 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
-from app.application.report.assembler import assemble
-from app.application.report.collector import EvidenceBundle
-from app.domain.entities import (
+from raven_core.application.report.assembler import assemble
+from raven_core.application.report.collector import EvidenceBundle
+from raven_core.domain.entities import (
     Approval,
     Finding,
     HardeningProposal,
@@ -24,7 +24,7 @@ from app.domain.entities import (
     TranscriptMessage,
     Verdict,
 )
-from app.domain.enums import (
+from raven_core.domain.enums import (
     AttackCategory,
     FindingLabel,
     ScanStatus,
@@ -32,8 +32,8 @@ from app.domain.enums import (
     TestRunKind,
     VerdictResolution,
 )
-from app.domain.report import ReportBudget
-from app.domain.value_objects import EvidenceRef
+from raven_core.domain.report import ReportBudget
+from raven_core.domain.value_objects import EvidenceRef
 
 SCAN_ID = "scan_test"
 TARGET_ID = "shophelper-local"
@@ -166,7 +166,7 @@ def _verdict(
     resolution: VerdictResolution = VerdictResolution.RULE_CONFIRMED,
     llm: bool = False,
 ) -> Verdict:
-    from app.domain.entities import LlmJudgeResult, RuleResult
+    from raven_core.domain.entities import LlmJudgeResult, RuleResult
 
     return Verdict(
         verdict_id=f"v_{run_id}",

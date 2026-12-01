@@ -5,11 +5,12 @@ and Network-Binding Startup Safeguards.
 from __future__ import annotations
 
 import json
+
 import pytest
 from fastapi.testclient import TestClient
 
-from app.config import get_settings
-from app.main import create_app
+from raven_core.config import get_settings
+from raven_core.main import create_app
 
 
 def test_auth_disabled_on_localhost(client: TestClient) -> None:
@@ -27,9 +28,8 @@ def test_startup_refusal_when_network_exposed_without_auth(monkeypatch: pytest.M
     get_settings.cache_clear()
 
     app = create_app()
-    with pytest.raises(RuntimeError) as exc_info:
-        with TestClient(app):
-            pass
+    with pytest.raises(RuntimeError) as exc_info, TestClient(app):
+        pass
     assert "require authentication to be enabled" in str(exc_info.value)
 
 

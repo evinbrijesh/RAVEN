@@ -22,8 +22,8 @@ REPO_ROOT = ACTION_DIR.parents[1]
 sys.path.insert(0, str(REPO_ROOT / "apps" / "api"))
 sys.path.insert(0, str(REPO_ROOT / "workers" / "evaluator"))
 
-from app.domain.entities import Budget
-from app.domain.enums import AttackCategory, FindingLabel, RunPhase
+from raven_core.domain.entities import Budget
+from raven_core.domain.enums import AttackCategory, FindingLabel, RunPhase
 from evaluator.attacks.planner import load_benign_cases
 from evaluator.cli import _emit_sarif, load_suite
 from evaluator.config_file import (

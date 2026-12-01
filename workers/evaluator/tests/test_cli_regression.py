@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 import pytest
-from app.application.catalog import load_catalog_case
+from raven_core.application.catalog import load_catalog_case
 
 from evaluator.cli import build_parser, run_cli
 from evaluator.config import clear_settings_cache
@@ -359,7 +359,7 @@ async def test_cli_fail_on_critical_with_critical_breach(repos, monkeypatch, cap
 @pytest.mark.asyncio
 async def test_cli_target_url_creates_http_adapter(monkeypatch, tmp_path: Path):
     """Passing --target-url configures HttpTargetAdapter with SSRF checks bypassed in tests."""
-    monkeypatch.setattr("app.security.ssrf.validate_target_url", lambda url, **kw: None)
+    monkeypatch.setattr("raven_core.security.ssrf.validate_target_url", lambda url, **kw: None)
     monkeypatch.setattr("evaluator.targets.http_adapter.validate_target_url", lambda url, **kw: None)
 
     cfg_file = tmp_path / "raven.yaml"
@@ -376,7 +376,7 @@ max_cases: 1
     # Mock target profile & runner so we don't need a live HTTP server in unit tests
     from unittest.mock import AsyncMock, patch
 
-    from app.domain.entities import TargetProfile
+    from raven_core.domain.entities import TargetProfile
 
     mock_profile = TargetProfile(
         target_id="https://api.my-agent.internal/v1/chat",
@@ -389,8 +389,8 @@ max_cases: 1
     with patch("evaluator.targets.http_adapter.HttpTargetAdapter.profile", new_callable=AsyncMock) as mock_p, \
          patch("evaluator.regression.security_runner.SecurityRegressionRunner.run_security", new_callable=AsyncMock) as mock_run:
         mock_p.return_value = mock_profile
-        from app.domain.entities import TestRun
-        from app.domain.enums import TestRunKind
+        from raven_core.domain.entities import TestRun
+        from raven_core.domain.enums import TestRunKind
 
         mock_run.return_value = (TestRun(test_run_id="run_1", scan_id="s1", kind=TestRunKind.SECURITY_BEFORE, results=[]), [])
 
@@ -473,14 +473,14 @@ def test_sarif_github_code_scanning_schema_validation():
     - locations: relative uri, uriBaseId='%SRCROOT%', startLine >= 1
     - partialFingerprints: primaryLocationLineHash and ravenFindingV1
     """
-    from app.domain.entities import (
+    from raven_core.domain.entities import (
         AttackCase,
         EvidenceRef,
         FindingLabel,
         Verdict,
         VerdictResolution,
     )
-    from app.domain.enums import AttackCategory, Severity
+    from raven_core.domain.enums import AttackCategory, Severity
 
     from evaluator.cli import _emit_sarif
 

@@ -13,14 +13,14 @@ import time
 import uuid
 from typing import Any, Protocol
 
-from app.domain.entities import (
+from raven_core.domain.entities import (
     AttackCase,
     LlmJudgeResult,
     ModelCallRecord,
     Transcript,
 )
-from app.domain.enums import FindingLabel, JudgeRole
-from app.domain.errors import BudgetExceeded, ModelUnavailable
+from raven_core.domain.enums import FindingLabel, JudgeRole
+from raven_core.domain.errors import BudgetExceeded, ModelUnavailable
 
 from evaluator.orchestration.budgets import BudgetTracker
 

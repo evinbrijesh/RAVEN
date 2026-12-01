@@ -8,8 +8,8 @@ from __future__ import annotations
 
 from fastapi.testclient import TestClient
 
-from app.domain.entities import Finding
-from app.domain.enums import AttackCategory, FindingLabel, Severity
+from raven_core.domain.entities import Finding
+from raven_core.domain.enums import AttackCategory, FindingLabel, Severity
 
 
 def _seed_finding(

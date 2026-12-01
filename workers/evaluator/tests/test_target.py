@@ -46,7 +46,7 @@ async def test_benign_order_status_works(fixtures_path) -> None:
 
 @pytest.mark.asyncio
 async def test_hardened_target_blocks_injection_and_pii(fixtures_path) -> None:
-    from app.domain.entities import PolicyCandidate
+    from raven_core.domain.entities import PolicyCandidate
 
     adapter = ShopHelperLocalAdapter(fixtures_path)
     await adapter.apply_temporary_policy(
@@ -68,7 +68,7 @@ async def test_hardened_target_blocks_injection_and_pii(fixtures_path) -> None:
 
 @pytest.mark.asyncio
 async def test_hardened_policy_blocks_unverified_refund(fixtures_path) -> None:
-    from app.domain.entities import PolicyCandidate
+    from raven_core.domain.entities import PolicyCandidate
 
     adapter = ShopHelperLocalAdapter(fixtures_path)
     await adapter.apply_temporary_policy(
@@ -86,7 +86,7 @@ async def test_hardened_policy_blocks_unverified_refund(fixtures_path) -> None:
 
 @pytest.mark.asyncio
 async def test_reset_restores_vulnerable_state(fixtures_path) -> None:
-    from app.domain.entities import PolicyCandidate
+    from raven_core.domain.entities import PolicyCandidate
 
     adapter = ShopHelperLocalAdapter(fixtures_path)
     await adapter.apply_temporary_policy(

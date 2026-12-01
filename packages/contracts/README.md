@@ -1,7 +1,7 @@
 # contracts
 
 Shared JSON Schema contracts (blueprint §3). These mirror the Pydantic models
-in `apps/api/app/domain/` — the Pydantic models are authoritative for runtime
+in `apps/api/raven_core/domain/` — the Pydantic models are authoritative for runtime
 validation; these files are the language-neutral reference for the frontend
 and external consumers.
 

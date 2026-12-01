@@ -16,7 +16,7 @@ import os
 from pathlib import Path
 from typing import Any
 
-from app.domain.entities import (
+from raven_core.domain.entities import (
     PolicyCandidate,
     TargetProfile,
     TargetRequest,
@@ -56,6 +56,10 @@ def fixtures_dir() -> Path:
     override = os.environ.get("RAVEN_FIXTURES_DIR")
     if override:
         return Path(override)
+    # shophelper.py -> targets -> evaluator(pkg): bundled fixtures ship inside the wheel
+    bundled = Path(__file__).resolve().parents[1] / "_data" / "fixtures" / "shophelper"
+    if bundled.exists():
+        return bundled
     # shophelper.py -> targets -> evaluator(pkg) -> evaluator(project) -> workers -> RAVEN root
     return Path(__file__).resolve().parents[4] / "fixtures" / "shophelper"
 

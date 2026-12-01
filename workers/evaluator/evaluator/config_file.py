@@ -11,8 +11,8 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from app.domain.enums import FindingLabel, Severity
 from pydantic import BaseModel, Field, field_validator, model_validator
+from raven_core.domain.enums import FindingLabel, Severity
 
 logger = logging.getLogger("raven.config_file")
 

@@ -192,7 +192,7 @@ All core milestones and v1.0 enterprise enhancements have been fully implemented
 13. ✅ Built Next.js web application with live SSE stream, Radar HUD, Constellation view, Evidence drawer, Policy Inspector, and Audit Bundle (.zip) export.
 14. ✅ Built standalone CLI runner `raven-test` with `--config`, `--fail-on`, `--output sarif`, `--dry-run`, and Unicode Frontier Scorecard.
 15. ✅ Built reusable GitHub Action (`.github/actions/raven-security-scan/`) for automated PR comments, inline code scanning annotations, and SARIF uploads.
-16. ✅ Built runtime defense SDK `packages/raven-guard` with fail-closed `PolicyGateway`, `@gateway.protect`, LangGraph/LangChain interceptors, FastAPI middleware, and OpenTelemetry security tracing.
+16. ✅ Built runtime defense SDK `packages/raven-shield` with fail-closed `PolicyGateway`, `@gateway.protect`, LangGraph/LangChain interceptors, FastAPI middleware, and OpenTelemetry security tracing.
 17. ✅ Built end-to-end automated verification and live showcase demonstration script (`scripts/demo_v1.py`).
 
 ## 6. Architecture Planes
@@ -202,10 +202,10 @@ The v1.0 architecture is organized into clean decoupled planes:
 - **Control Plane (`apps/api`):** FastAPI application managing workspaces, scan configurations, findings ledger, policy candidate reviews, report generation, and signed audit bundle exports.
 - **Execution Plane (`workers/evaluator`):** Isolated evaluation workers executing LangGraph state machines, target adapters (ShopHelper, HTTP, MCP), deterministic rule engines, and LLM judges.
 - **Evidence Plane:** Immutable run artifacts, cryptographic SHA-256 digests, raw transcripts, and tamper-evident audit packages (`GET /api/scans/{id}/bundle`).
-- **Runtime Defense Plane (`packages/raven-guard`):** Ultra-lightweight, zero-external-dependency Python SDK deployed in production agents to intercept and enforce compiled policies in real time.
+- **Runtime Defense Plane (`packages/raven-shield`):** Ultra-lightweight, zero-external-dependency Python SDK deployed in production agents to intercept and enforce compiled policies in real time.
 - **Integration Plane:** CLI (`raven-test`), reusable GitHub Action (`raven-security-scan`), and SARIF 2.1.0 feeds for GitHub Code Scanning.
 
-## 7. RAVEN Assurance Layer & Runtime Guard (`raven-guard`)
+## 7. RAVEN Assurance Layer & Runtime Guard (`raven-shield`)
 
 The core architectural breakthrough of RAVEN is the closed-loop assurance pipeline:
 
@@ -222,12 +222,12 @@ Human-in-the-Loop Approval Gate (Atomic HTTP 409)
         ↓
 Security + Benign Utility Retest Runner
         ↓
-Runtime Enforcement Gateway (raven-guard SDK)
+Runtime Enforcement Gateway (raven-shield SDK)
         ↓
 Persistent Regression Corpus & CI Gate
 ```
 
-The runtime policy compiler converts confirmed findings into machine-readable policy candidates (`raven-policy.yaml`). At production runtime, the `raven-guard` package intercepts tool invocations before execution:
+The runtime policy compiler converts confirmed findings into machine-readable policy candidates (`raven-policy.yaml`). At production runtime, the `raven-shield` package intercepts tool invocations before execution:
 
 ```yaml
 version: "1.0"

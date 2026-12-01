@@ -20,7 +20,7 @@ Reliability &           Developer CI/CD         Runtime Policy          MCP & Ad
 Restart-Safety          & GitHub Action         Gateway SDK             Threat Coverage
       │                       │                       │                       │
       ▼                       ▼                       ▼                       ▼
-• Zero-debt baseline    • raven-test CLI        • raven-guard PyPI      • MCP tool audits
+• Zero-debt baseline    • raven-test CLI        • raven-shield PyPI      • MCP tool audits
 • Durable checkpoints   • raven.yaml config     • Tool schema validator • Indirect injection
 • Idempotent nodes      • GitHub Action         • Fail-closed gateway   • RAG poisoning
 • Strict redaction      • PR comments + SARIF   • LangGraph decorators  • v1.0 Launch
@@ -119,7 +119,7 @@ Restart-Safety          & GitHub Action         Gateway SDK             Threat C
 **Primary Objective:** Transition from purely finding vulnerabilities to preventing them at runtime.
 
 ```text
-   DISCOVERY (RAVEN Engine)           RUNTIME PREVENTION (raven-guard)
+   DISCOVERY (RAVEN Engine)           RUNTIME PREVENTION (raven-shield)
   ┌─────────────────────────┐       ┌─────────────────────────────────┐
   │ 1. Attacks Target       │       │ 1. Intercepts LLM tool call     │
   │ 2. Detects Unauthorized │ ────► │ 2. Enforces validated policy    │
@@ -128,11 +128,11 @@ Restart-Safety          & GitHub Action         Gateway SDK             Threat C
   └─────────────────────────┘       └─────────────────────────────────┘
 ```
 
-#### Day 15–16: Core SDK Architecture (`raven-guard`)
-* [x] Extract `PolicyGateway` into a standalone, zero-dependency package (`packages/raven-guard`).
+#### Day 15–16: Core SDK Architecture (`raven-shield`)
+* [x] Extract `PolicyGateway` into a standalone, zero-dependency package (`packages/raven-shield`).
 * [x] Implement the core `authorize()` API:
   ```python
-  from raven_guard import PolicyGateway, PolicyContext
+  from raven_shield import PolicyGateway, PolicyContext
 
   gateway = PolicyGateway.from_yaml("raven-policy.yaml")
   decision = await gateway.authorize(
@@ -163,12 +163,12 @@ Restart-Safety          & GitHub Action         Gateway SDK             Threat C
 
 #### Day 19–20: Policy Dry-Run Mode & Compiler Sync
 * [x] Implement `dry_run = True` mode: log policy violations to observability tools without breaking user requests (crucial for safe production rollouts).
-* [x] Ensure the Hardening Agent in RAVEN outputs policies directly compatible with `raven-guard.yaml`.
+* [x] Ensure the Hardening Agent in RAVEN outputs policies directly compatible with `raven-shield.yaml`.
 
 #### Day 21: Unit Test Suite & Documentation
-* [x] Write 100% test coverage on `raven-guard` condition evaluations and edge cases.
+* [x] Write 100% test coverage on `raven-shield` condition evaluations and edge cases.
 * [x] Publish comprehensive README with integration guides for FastAPI, LangChain, and LangGraph.
-* [x] **Week 3 Gate:** An application using `raven-guard` blocks unauthorized tool calls even when the LLM is jailbroken into invoking them.
+* [x] **Week 3 Gate:** An application using `raven-shield` blocks unauthorized tool calls even when the LLM is jailbroken into invoking them.
 
 ---
 
@@ -193,15 +193,15 @@ Restart-Safety          & GitHub Action         Gateway SDK             Threat C
 * [x] Validate that the Deterministic Judge identifies indirect leaks without false positives.
 
 #### Day 27: Web Mission Control Polish & v1.0 Packaging
-* [x] Update the Next.js UI to support uploading custom `raven.yaml` files and inspecting `raven-guard` runtime policies.
+* [x] Update the Next.js UI to support uploading custom `raven.yaml` files and inspecting `raven-shield` runtime policies.
 * [x] Export complete end-to-end audit bundles (SARIF 2.1.0 + Markdown Executive Summary + Raw Evidence Ledger).
 * [x] Perform a full security scan on RAVEN itself (dependency audits, Dockerfile non-root user verification, input sanitization).
 
 #### Day 28: v1.0 Launch & Public Release
 * [x] Tag `v1.0.0` on GitHub.
-* [x] Publish `raven-test` and `raven-guard` to PyPI.
+* [x] Publish `raven-test` and `raven-shield` to PyPI.
 * [x] Write the official Launch Announcement / Blog Post highlighting the 28-day journey from hackathon to production.
-* [x] **Final Milestone:** Deliver a live demo of RAVEN protecting an agent in CI/CD and enforcing runtime guardrails via `raven-guard`.
+* [x] **Final Milestone:** Deliver a live demo of RAVEN protecting an agent in CI/CD and enforcing runtime guardrails via `raven-shield`.
 
 ---
 
@@ -224,7 +224,7 @@ To maintain momentum over 28 consecutive days, follow this daily 3-step discipli
 | **CI Integration Time** | Manual script only | $< 5$ minutes | 1-line GitHub Action |
 | **Test Suite Coverage** | 91 tests | $> 130$ tests | 297 tests |
 | **Scan Reliability** | Local runs only | 100% restart-safe | Production-grade failover |
-| **Runtime Enforcement** | Proposed diff only | Dry-run SDK | Live `raven-guard` SDK |
+| **Runtime Enforcement** | Proposed diff only | Dry-run SDK | Live `raven-shield` SDK |
 | **Standard Integrations** | Local ShopHelper | HTTP + GitHub Action | HTTP + GitHub + MCP |
 | **Supported Threats** | 12 seed attacks | 12 core + regression | 18 attacks (inc. RAG & MCP) |
 
@@ -235,5 +235,5 @@ To maintain momentum over 28 consecutive days, follow this daily 3-step discipli
 - [x] Hackathon MVP Complete (FastAPI + Worker + Next.js + LangGraph)
 - [x] **Week 1:** Production Reliability & Restart-Safe Checkpointing
 - [x] **Week 2:** Developer CLI (`raven-test`) & GitHub Action CI/CD Gate
-- [x] **Week 3:** Standalone Runtime Policy Gateway SDK (`raven-guard`)
+- [x] **Week 3:** Standalone Runtime Policy Gateway SDK (`raven-shield`)
 - [x] **Week 4:** MCP Adapter, RAG Threat Vectors, & v1.0 Release

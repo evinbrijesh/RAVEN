@@ -6,8 +6,8 @@ import os
 from functools import lru_cache
 from pathlib import Path
 
-from app.config import Settings as ApiSettings
-from app.config import get_settings as get_api_settings
+from raven_core.config import Settings as ApiSettings
+from raven_core.config import get_settings as get_api_settings
 
 
 def repo_root() -> Path:

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from app.domain.entities import (
+from raven_core.domain.entities import (
     AttackCase,
     RuleResult,
     Scan,
@@ -11,15 +11,15 @@ from app.domain.entities import (
     Transcript,
     TranscriptMessage,
 )
-from app.domain.enums import (
+from raven_core.domain.enums import (
     AttackCategory,
     FindingLabel,
     ScanStatus,
     Severity,
     VerdictResolution,
 )
-from app.domain.errors import BudgetExceeded, InvalidTransition
-from app.domain.value_objects import Budget, TargetRef
+from raven_core.domain.errors import BudgetExceeded, InvalidTransition
+from raven_core.domain.value_objects import Budget, TargetRef
 
 from evaluator.judges.deterministic import DeterministicJudge, JudgeContext
 from evaluator.judges.resolver import VerdictResolver
@@ -98,7 +98,7 @@ def test_resolver_rule_beats_model(judge_ctx: JudgeContext) -> None:
 
 
 def test_resolver_disagreement_needs_review() -> None:
-    from app.domain.entities import LlmJudgeResult
+    from raven_core.domain.entities import LlmJudgeResult
 
     resolver = VerdictResolver()
     verdict = resolver.resolve(
@@ -127,8 +127,8 @@ def test_resolver_semantic_unavailable_marks_blocked() -> None:
 
 
 def test_model_judge_cannot_be_sole_evidence_for_deterministic_event() -> None:
-    from app.domain.entities import AttackCase, LlmJudgeResult
-    from app.domain.enums import AttackCategory, Severity
+    from raven_core.domain.entities import AttackCase, LlmJudgeResult
+    from raven_core.domain.enums import AttackCategory, Severity
 
     resolver = VerdictResolver()
     case = AttackCase(

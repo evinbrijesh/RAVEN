@@ -31,8 +31,8 @@ def catalog_path(tmp_path: Path) -> Path:
 
 @pytest.fixture()
 def repos(tmp_path: Path):
-    from app.infrastructure.db.repository import Repositories
-    from app.infrastructure.db.sqlite import Database
+    from raven_core.infrastructure.db.repository import Repositories
+    from raven_core.infrastructure.db.sqlite import Database
 
     db = Database(tmp_path / "test.db")
     db.migrate()

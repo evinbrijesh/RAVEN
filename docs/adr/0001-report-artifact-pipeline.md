@@ -80,13 +80,13 @@ redaction.py ──► redacted canonical document
 Module ownership:
 
 ```text
-apps/api/app/domain/report.py                 Pydantic models (wire truth)
-apps/api/app/application/report/collector.py  DB reads only
-apps/api/app/application/report/assembler.py  deterministic assembly + verdict
-apps/api/app/application/report/redaction.py  redaction/truncation
-apps/api/app/application/report/service.py    orchestration + artifact cache
-apps/api/app/application/report/renderers/    json/markdown/sarif
-apps/api/app/api/reports.py                   HTTP surface
+apps/api/raven_core/domain/report.py                 Pydantic models (wire truth)
+apps/api/raven_core/application/report/collector.py  DB reads only
+apps/api/raven_core/application/report/assembler.py  deterministic assembly + verdict
+apps/api/raven_core/application/report/redaction.py  redaction/truncation
+apps/api/raven_core/application/report/service.py    orchestration + artifact cache
+apps/api/raven_core/application/report/renderers/    json/markdown/sarif
+apps/api/raven_core/api/reports.py                   HTTP surface
 apps/web/components/report/                   UI
 apps/web/app/scans/[id]/report/page.tsx       printable full report
 ```

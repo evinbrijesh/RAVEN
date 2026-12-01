@@ -13,14 +13,14 @@ import os
 from typing import Any
 
 import httpx
-from app.domain.entities import (
+from raven_core.domain.entities import (
     PolicyCandidate,
     TargetProfile,
     TargetRequest,
     TargetResponse,
 )
-from app.domain.errors import RavenError
-from app.security.ssrf import assert_consent_header, validate_target_url
+from raven_core.domain.errors import RavenError
+from raven_core.security.ssrf import assert_consent_header, validate_target_url
 
 from evaluator.targets.base import TargetAdapter
 

@@ -7,11 +7,11 @@ from datetime import timedelta
 
 import pytest
 
-from app.domain.entities import Scan, ScanConfig, ScanEvent, utc_now
-from app.domain.enums import EventKind, ScanStatus
-from app.domain.value_objects import TargetRef
-from app.infrastructure.db.sqlite import Database
-from app.infrastructure.queue.sqlite_queue import SqliteJobQueue
+from raven_core.domain.entities import Scan, ScanConfig, ScanEvent, utc_now
+from raven_core.domain.enums import EventKind, ScanStatus
+from raven_core.domain.value_objects import TargetRef
+from raven_core.infrastructure.db.sqlite import Database
+from raven_core.infrastructure.queue.sqlite_queue import SqliteJobQueue
 
 
 def test_atomic_queue_claim_concurrency(tmp_path: pytest.TempPathFactory) -> None:

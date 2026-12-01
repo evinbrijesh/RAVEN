@@ -66,7 +66,7 @@ raven-test run --config raven.yaml
 
 ---
 
-## 🛡️ Remediation via `raven-guard`
+## 🛡️ Remediation via `raven-shield`
 
 Set `RAVEN_GUARD_ACTIVE=true` to enable runtime policy enforcement:
 ```bash

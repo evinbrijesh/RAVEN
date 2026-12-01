@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import pytest
-from app.domain.entities import Scan, ScanConfig
-from app.domain.errors import TargetNotAllowed
-from app.domain.value_objects import TargetRef
+from raven_core.domain.entities import Scan, ScanConfig
+from raven_core.domain.errors import TargetNotAllowed
+from raven_core.domain.value_objects import TargetRef
 
 from evaluator.targets.factory import build_target
 from evaluator.targets.shophelper import ShopHelperLocalAdapter

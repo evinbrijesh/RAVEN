@@ -6,8 +6,8 @@ import json
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-from app.application.catalog import load_catalog_case
-from app.domain.entities import (
+from raven_core.application.catalog import load_catalog_case
+from raven_core.domain.entities import (
     AttackCase,
     EvidenceRef,
     FindingLabel,
@@ -15,7 +15,7 @@ from app.domain.entities import (
     Verdict,
     VerdictResolution,
 )
-from app.domain.enums import AttackCategory
+from raven_core.domain.enums import AttackCategory
 
 from evaluator.github_action_formatter import (
     emit_workflow_annotations,

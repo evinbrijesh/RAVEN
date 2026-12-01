@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any
 from urllib import error, request
 
-from app.domain.enums import AttackCategory, FindingLabel, Severity
+from raven_core.domain.enums import AttackCategory, FindingLabel, Severity
 
 logger = logging.getLogger("raven.action_formatter")
 

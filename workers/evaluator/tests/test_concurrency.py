@@ -7,10 +7,10 @@ import uuid
 from pathlib import Path
 
 import pytest
-from app.domain.entities import Scan, ScanConfig
-from app.domain.enums import ScanStatus
-from app.domain.value_objects import TargetRef
-from app.infrastructure.queue.sqlite_queue import SqliteJobQueue
+from raven_core.domain.entities import Scan, ScanConfig
+from raven_core.domain.enums import ScanStatus
+from raven_core.domain.value_objects import TargetRef
+from raven_core.infrastructure.queue.sqlite_queue import SqliteJobQueue
 
 from evaluator.worker import process_job
 

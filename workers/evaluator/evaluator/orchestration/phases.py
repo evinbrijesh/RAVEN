@@ -15,13 +15,13 @@ from typing import Any
 
 logger = logging.getLogger("raven.engine")
 
-from app.domain.entities import (
+from raven_core.domain.entities import (
     Finding,
     HardeningProposal,
     ScanEvent,
     TestRun,
 )
-from app.domain.enums import (
+from raven_core.domain.enums import (
     EventKind,
     FindingLabel,
     RunPhase,
@@ -29,8 +29,8 @@ from app.domain.enums import (
     Severity,
     TestRunKind,
 )
-from app.domain.errors import RavenError
-from app.infrastructure.db.repository import Repositories
+from raven_core.domain.errors import RavenError
+from raven_core.infrastructure.db.repository import Repositories
 
 from evaluator.attacks.planner import AttackPlanner
 from evaluator.config import get_worker_settings
@@ -489,7 +489,7 @@ class ScanEngine:
         Cases come from the versioned catalog (never stubs) and promotion is
         deduplicated per target: one active regression per attack id.
         """
-        from app.application.catalog import load_catalog_cases
+        from raven_core.application.catalog import load_catalog_cases
 
         already_active = {
             row["attack_case_id"]

@@ -12,7 +12,7 @@ import json
 
 from fastapi.testclient import TestClient
 
-from app.domain.entities import (
+from raven_core.domain.entities import (
     AttackCase,
     Finding,
     TargetProfile,
@@ -20,7 +20,7 @@ from app.domain.entities import (
     TranscriptMessage,
     Verdict,
 )
-from app.domain.enums import (
+from raven_core.domain.enums import (
     AttackCategory,
     FindingLabel,
     RunPhase,
@@ -28,7 +28,7 @@ from app.domain.enums import (
     Severity,
     VerdictResolution,
 )
-from app.domain.value_objects import EvidenceRef
+from raven_core.domain.value_objects import EvidenceRef
 
 
 def test_multi_tenant_project_isolation(client: TestClient, valid_scan_payload: dict) -> None:

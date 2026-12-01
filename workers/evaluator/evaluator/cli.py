@@ -18,11 +18,11 @@ import os
 import sys
 from pathlib import Path
 
-from app.domain.entities import AttackCase, Budget
-from app.domain.enums import FindingLabel, RunPhase, Severity
-from app.infrastructure.db.repository import Repositories
-from app.infrastructure.db.sqlite import Database
 from pydantic import ValidationError
+from raven_core.domain.entities import AttackCase, Budget
+from raven_core.domain.enums import FindingLabel, RunPhase, Severity
+from raven_core.infrastructure.db.repository import Repositories
+from raven_core.infrastructure.db.sqlite import Database
 
 from evaluator.attacks.planner import load_attack_cases
 from evaluator.config import get_worker_settings
@@ -713,8 +713,8 @@ async def run_cli(args: argparse.Namespace) -> int:
     elif target_id == "shophelper-local" or target_adapter == "shophelper-local":
         target = ShopHelperLocalAdapter()
     else:
-        from app.domain.entities import Scan, ScanConfig
-        from app.domain.value_objects import TargetRef
+        from raven_core.domain.entities import Scan, ScanConfig
+        from raven_core.domain.value_objects import TargetRef
 
         from evaluator.targets.factory import build_target
 

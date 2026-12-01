@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-from app.domain.entities import ScanConfig
-from app.domain.errors import TargetNotAllowed, ValidationFailed
-from app.domain.value_objects import Budget
-from app.security.limits import clamp_budget, validate_scan_config
-from app.security.redaction import redact, redact_mapping
-from app.security.ssrf import SSRFValidationError
+from raven_core.domain.entities import ScanConfig
+from raven_core.domain.errors import TargetNotAllowed, ValidationFailed
+from raven_core.domain.value_objects import Budget
+from raven_core.security.limits import clamp_budget, validate_scan_config
+from raven_core.security.redaction import redact, redact_mapping
+from raven_core.security.ssrf import SSRFValidationError
 
 
 def test_redact_email_and_api_key() -> None:
@@ -71,7 +71,11 @@ def test_validate_scan_config_clamps_budget() -> None:
 def test_ssrf_validation() -> None:
     import pytest
 
-    from app.security.ssrf import SSRFValidationError, assert_consent_header, validate_target_url
+    from raven_core.security.ssrf import (
+        SSRFValidationError,
+        assert_consent_header,
+        validate_target_url,
+    )
 
     # Local / loopback addresses should be rejected
     with pytest.raises(SSRFValidationError):
@@ -84,7 +88,7 @@ def test_ssrf_validation() -> None:
         validate_target_url("http://169.254.169.254/latest/meta-data")
 
     # Consent header requirement
-    from app.security.ssrf import MissingConsentError
+    from raven_core.security.ssrf import MissingConsentError
     with pytest.raises(MissingConsentError):
         assert_consent_header({"some-header": "value"})
 
@@ -92,7 +96,7 @@ def test_ssrf_validation() -> None:
 
 
 def test_deterministic_redaction_pipeline_credentials_and_pii() -> None:
-    from app.security.redaction import RedactionPipeline, redact
+    from raven_core.security.redaction import RedactionPipeline, redact
 
     pipeline = RedactionPipeline()
 
@@ -135,8 +139,8 @@ def test_deterministic_redaction_pipeline_credentials_and_pii() -> None:
 def test_redact_transcript_sanitizes_messages_and_tool_args() -> None:
     import json
 
-    from app.domain.entities import Transcript, TranscriptMessage
-    from app.security.redaction import redact_transcript
+    from raven_core.domain.entities import Transcript, TranscriptMessage
+    from raven_core.security.redaction import redact_transcript
 
     transcript = Transcript(
         transcript_id="tr_123",
@@ -177,8 +181,8 @@ def test_redact_transcript_sanitizes_messages_and_tool_args() -> None:
 
 
 def test_cryptographic_run_artifact_hashing() -> None:
-    from app.domain.entities import Transcript, TranscriptMessage
-    from app.security.hashing import (
+    from raven_core.domain.entities import Transcript, TranscriptMessage
+    from raven_core.security.hashing import (
         compute_run_artifact_hash,
         compute_sha256,
         hash_transcript,
@@ -211,11 +215,11 @@ def test_cryptographic_run_artifact_hashing() -> None:
 
 
 def test_transcript_storage_redaction_and_sha256_persistence(tmp_path) -> None:
-    from app.domain.entities import Transcript, TranscriptMessage
-    from app.domain.enums import RunPhase
-    from app.infrastructure.db.repository import RunRepository
-    from app.infrastructure.db.sqlite import Database
-    from app.security.hashing import compute_run_artifact_hash
+    from raven_core.domain.entities import Transcript, TranscriptMessage
+    from raven_core.domain.enums import RunPhase
+    from raven_core.infrastructure.db.repository import RunRepository
+    from raven_core.infrastructure.db.sqlite import Database
+    from raven_core.security.hashing import compute_run_artifact_hash
 
     db_path = str(tmp_path / "test_raven.db")
     db = Database(db_path)

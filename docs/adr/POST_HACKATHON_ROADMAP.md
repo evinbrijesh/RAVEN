@@ -48,7 +48,7 @@ Attack ──► Evidence ──► Remediation ──► Approval ──► Ret
 | **Enterprise AI Platform Teams** | Building internal copilots, RAG agents, and tool backends with sensitive customer/financial data. | **Business / Private Cloud** or **Self-Managed** |
 | **Security Consultancies & Red Teams** | Deliver repeatable, standardized client AI security assessments with cryptographic SARIF/PDF evidence. | **Self-Hosted** (client data isolation) |
 | **DevSecOps & Platform Engineers** | Enforce automated PR pass/fail checks, SARIF reporting, and vulnerability non-regression in GitHub/GitLab. | **Self-Hosted CLI** $\rightarrow$ **Team Cloud** |
-| **AI Agent Framework Vendors** | Integrate runtime tool safety via the `PolicyGateway` SDK to prevent tool hijacking in customer environments. | **`raven-guard` SDK** (Open Core) |
+| **AI Agent Framework Vendors** | Integrate runtime tool safety via the `PolicyGateway` SDK to prevent tool hijacking in customer environments. | **`raven-shield` SDK** (Open Core) |
 
 ---
 
@@ -175,8 +175,8 @@ Target Endpoint (Public/Auth) ◄── RAVEN Hosted Workers ◄── RAVEN Clo
 
 ---
 
-### 🟠 Days 23–36: Standalone `raven-guard` Runtime SDK
-* [ ] **Package Extraction:** Extract the PolicyGateway into a standalone package (`packages/raven-guard`).
+### 🟠 Days 23–36: Standalone `raven-shield` Runtime SDK
+* [ ] **Package Extraction:** Extract the PolicyGateway into a standalone package (`packages/raven-shield`).
 * [ ] **Fail-Closed Engine:** Enforce strict tool parameter validation, rate thresholds, and authorization claims.
 * [ ] **Framework Decorators:** Implement `@gateway.protect(tool="...")` and LangChain/LangGraph middlewares.
 * [ ] **Dry-Run Mode:** Enable zero-risk production telemetry logging without dropping user calls.

@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from app.application.report.assembler import _decide_verdict
-from app.domain.entities import TestRun
-from app.domain.enums import ScanStatus, TestRunKind
-from app.domain.report import (
+from raven_core.application.report.assembler import _decide_verdict
+from raven_core.domain.entities import TestRun
+from raven_core.domain.enums import ScanStatus, TestRunKind
+from raven_core.domain.report import (
     ReportCounts,
     ReportSecurityMetrics,
     ReportUtilityMetrics,

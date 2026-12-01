@@ -7,9 +7,9 @@ to keep the status enum aligned with the project conventions.
 
 from __future__ import annotations
 
-from app.domain.entities import Scan
-from app.domain.enums import ScanStatus
-from app.domain.errors import InvalidTransition
+from raven_core.domain.entities import Scan
+from raven_core.domain.enums import ScanStatus
+from raven_core.domain.errors import InvalidTransition
 
 ALLOWED_TRANSITIONS: dict[ScanStatus, set[ScanStatus]] = {
     ScanStatus.CREATED: {ScanStatus.RECONNING, ScanStatus.FAILED_PARTIAL, ScanStatus.FAILED_FATAL},

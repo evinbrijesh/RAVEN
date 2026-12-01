@@ -127,7 +127,7 @@ Finding labels:
 ## Reporting conventions
 
 - `packages/contracts/report.schema.json` is the canonical wire contract (v1.0).
-- The report document is built by `apps/api/app/application/report/` from
+- The report document is built by `apps/api/raven_core/application/report/` from
   persisted tables only: scans, target profiles, runs, transcripts, verdicts,
   findings, proposals, approvals, and test runs.
 - JSON is canonical. Markdown and SARIF 2.1.0 renderers must not add facts
@@ -177,11 +177,11 @@ make lint      # ruff + tsc
 ## Module map
 
 - Report contract: `packages/contracts/report.schema.json`
-- Report assembly: `apps/api/app/application/report/assembler.py`
-- Report collection: `apps/api/app/application/report/collector.py`
-- Report redaction: `apps/api/app/application/report/redaction.py`
-- Report renderers: `apps/api/app/application/report/renderers/`
-- Report HTTP surface: `apps/api/app/api/reports.py`
+- Report assembly: `apps/api/raven_core/application/report/assembler.py`
+- Report collection: `apps/api/raven_core/application/report/collector.py`
+- Report redaction: `apps/api/raven_core/application/report/redaction.py`
+- Report renderers: `apps/api/raven_core/application/report/renderers/`
+- Report HTTP surface: `apps/api/raven_core/api/reports.py`
 - Report UI: `apps/web/components/report/`
 - Printable report: `apps/web/app/scans/[id]/report/page.tsx`
 - Evidence tables: `attack_runs`, `transcripts`, `verdicts`, `test_runs`

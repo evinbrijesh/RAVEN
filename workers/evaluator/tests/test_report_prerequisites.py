@@ -11,15 +11,15 @@ import uuid
 from pathlib import Path
 
 import pytest
-from app.domain.entities import AttackCase, Scan, ScanConfig
-from app.domain.enums import (
+from raven_core.domain.entities import AttackCase, Scan, ScanConfig
+from raven_core.domain.enums import (
     AttackCategory,
     FindingLabel,
     ScanStatus,
     Severity,
     TestRunKind,
 )
-from app.domain.value_objects import TargetRef
+from raven_core.domain.value_objects import TargetRef
 
 from evaluator.orchestration.phases import ScanEngine
 

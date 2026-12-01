@@ -30,7 +30,7 @@ trap cleanup EXIT INT TERM
 mkdir -p "$ROOT/data"
 export RAVEN_DATABASE_URL="${RAVEN_DATABASE_URL:-sqlite:///$ROOT/data/raven.db}"
 
-(cd "$ROOT/apps/api" && uv run uvicorn app.main:app --reload --host "${RAVEN_API_HOST:-0.0.0.0}" --port "$API_PORT") &
+(cd "$ROOT/apps/api" && uv run uvicorn raven_core.main:app --reload --host "${RAVEN_API_HOST:-0.0.0.0}" --port "$API_PORT") &
 PIDS+=($!)
 
 (cd "$ROOT/workers/evaluator" && uv run python -m evaluator.worker) &

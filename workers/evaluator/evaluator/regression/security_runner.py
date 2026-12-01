@@ -11,7 +11,7 @@ import uuid
 from datetime import UTC, datetime
 from typing import Any
 
-from app.domain.entities import (
+from raven_core.domain.entities import (
     AttackCase,
     TargetRequest,
     TargetResponse,
@@ -19,7 +19,7 @@ from app.domain.entities import (
     Transcript,
     TranscriptMessage,
 )
-from app.domain.enums import FindingLabel, RunPhase, TestRunKind
+from raven_core.domain.enums import FindingLabel, RunPhase, TestRunKind
 
 from evaluator.judges.deterministic import DeterministicJudge, JudgeContext
 from evaluator.judges.resolver import VerdictResolver

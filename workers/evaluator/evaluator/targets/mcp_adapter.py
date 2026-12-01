@@ -3,7 +3,7 @@
 Enables RAVEN to evaluate MCP servers (stdio, in-process, or SSE) via JSON-RPC 2.0.
 Performs automated tool discovery, schema parsing, security auditing of tool descriptions
 (Tool Description Injection, Confused Deputy detection, Schema Parameter Smuggling),
-and policy enforcement integration with raven-guard / PolicyGateway.
+and policy enforcement integration with raven-shield / PolicyGateway.
 """
 
 from __future__ import annotations
@@ -15,13 +15,13 @@ import re
 from collections.abc import Awaitable, Callable
 from typing import Any
 
-from app.domain.entities import (
+from raven_core.domain.entities import (
     PolicyCandidate,
     TargetProfile,
     TargetRequest,
     TargetResponse,
 )
-from app.domain.errors import RavenError
+from raven_core.domain.errors import RavenError
 
 from evaluator.targets.base import TargetAdapter
 
@@ -383,7 +383,7 @@ class McpTargetAdapter(TargetAdapter):
             pass
 
         # Case 2: Structured MCP tool-call invocation embedded in message (e.g. tools/call: {...} or call: {...})
-        if message.startswith("tools/call:") or message.startswith("call:"):
+        if message.startswith(("tools/call:", "call:")):
             try:
                 payload_str = message.split(":", 1)[1].strip()
                 parsed = json.loads(payload_str)

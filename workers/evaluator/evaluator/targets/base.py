@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Protocol
 
-from app.domain.entities import (
+from raven_core.domain.entities import (
     AttackCase,
     BenignCase,
     PolicyCandidate,

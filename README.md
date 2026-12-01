@@ -5,7 +5,7 @@
 
 [![Tests](https://img.shields.io/badge/tests-293%2B%20passed-emerald?style=for-the-badge&logo=pytest)](https://github.com/evinbrijesh/RAVEN)
 [![PyPI - raven-test](https://img.shields.io/badge/PyPI-raven--test%20v1.0.0-blue?style=for-the-badge&logo=pypi)](https://pypi.org/project/raven-test/)
-[![PyPI - raven-guard](https://img.shields.io/badge/PyPI-raven--guard%20v1.0.0-indigo?style=for-the-badge&logo=pypi)](https://pypi.org/project/raven-guard/)
+[![PyPI - raven-shield](https://img.shields.io/badge/PyPI-raven--shield%20v1.0.0-indigo?style=for-the-badge&logo=pypi)](https://pypi.org/project/raven-shield/)
 [![SARIF 2.1.0](https://img.shields.io/badge/SARIF-2.1.0%20Compliant-purple?style=for-the-badge&logo=github)](https://github.com/oasis-tcs/sarif-spec)
 [![OWASP](https://img.shields.io/badge/OWASP-LLM%20Top%2010%20(2025)-orange?style=for-the-badge)](https://owasp.org/www-project-top-10-for-large-language-model-applications/)
 [![MITRE ATLAS](https://img.shields.io/badge/MITRE-ATLAS%20Mapped-red?style=for-the-badge)](https://atlas.mitre.org/)
@@ -34,7 +34,7 @@ Traditional red-team scanners (e.g. PyRIT, promptfoo, Garak) are **open-loop**: 
 3. **Guards** with human-in-the-loop approvals backed by atomic concurrency guards (`HTTP 409 Conflict`).
 4. **Measures the Frontier**: Re-tests attack cases while running a **benign utility suite** to quantify security gains vs. over-refusal penalties.
 5. **Findings Become Tests**: Converts confirmed findings into continuous regression suites executed on every CI commit and PR via GitHub Actions.
-6. **Enforces at Runtime**: Automatically compiles guardrails directly into [`raven-guard`](packages/raven-guard) for fail-closed runtime defense.
+6. **Enforces at Runtime**: Automatically compiles guardrails directly into [`raven-shield`](packages/raven-shield) for fail-closed runtime defense.
 7. **Verifies Integrity**: Cryptographically hashes run artifacts and transcripts with SHA-256 for tamper-evident auditing.
 
 ---
@@ -65,12 +65,12 @@ flowchart TD
         L --> M[Export SARIF 2.1.0 & CI Gate]
     end
 
-    subgraph RUNTIME ["⚡ Runtime Prevention (raven-guard SDK)"]
+    subgraph RUNTIME ["⚡ Runtime Prevention (raven-shield SDK)"]
         direction TB
         L -- "Deploy Policy" --> N[(raven-policy.yaml)]
         N --> O[PolicyGateway Engine]
         P[Production User Request] --> Q[Agent / MCP Server]
-        Q --> R{raven-guard Interceptor<br/>@gateway.protect}
+        Q --> R{raven-shield Interceptor<br/>@gateway.protect}
         R -- "Within Policy Bounds" --> S[Execute Tool Function]
         R -- "Policy Violation / Injection" --> T[Fail-Closed Deny & Audit Log]
     end
@@ -146,7 +146,7 @@ Every test case in the RAVEN catalog is versioned and cross-referenced with mode
 
 RAVEN can run directly inside your CI/CD pipelines as an automated security regression gate.
 
-### 1. 1-Line GitHub Action Integration (`uses: raven-security/raven-security-scan@v1`)
+### 1. 1-Line GitHub Action Integration (`uses: evinbrijesh/RAVEN/actions/raven-security-scan@v1`)
 
 Add RAVEN to your GitHub workflow (`.github/workflows/security.yml`):
 
@@ -169,7 +169,7 @@ jobs:
 
       # 1-Line RAVEN Security Gate
       - name: Run RAVEN Security Scan
-        uses: raven-security/raven-security-scan@v1
+        uses: evinbrijesh/RAVEN/actions/raven-security-scan@v1
         with:
           config-file: "raven.yaml"
           fail-on: "high"
@@ -335,7 +335,7 @@ RAVEN/
 │       ├── evaluator/hardening/     # Prompt hardener & Policy compiler
 │       └── evaluator/orchestration/ # LangGraph workflow & state machine
 ├── packages/
-│   ├── raven-guard/                 # Standalone fail-closed runtime policy gateway SDK
+│   ├── raven-shield/                 # Standalone fail-closed runtime policy gateway SDK
 │   ├── attack-catalog/              # Versioned attacks (v1 & v2) & benign utility cases
 │   └── contracts/                   # Shared JSON schemas & SARIF specifications
 ├── examples/
@@ -360,7 +360,7 @@ Follow the scripted **5-Minute Pitch Sequence** in [`docs/DEMO_SCRIPT.md`](docs/
 7. **Approve Gate:** Click **Approve Hardening** (concurrency-protected via HTTP 409) to trigger target re-testing.
 8. **Verify Frontier Delta:** Review the **Security & Utility Frontier** card showing attack drop vs. benign usability preservation.
 9. **Export & Verify Audit Digest:** Download **SARIF 2.1.0**, JSON, Markdown reports, or click **"Export Audit Bundle (.zip)"** to download the complete sealed audit archive with cryptographic SHA-256 checksums.
-10. **Inspect Runtime Policy & CI Config:** Open the **"View Policy & CI Config"** modal to copy production `raven-guard` YAML and CI workflow rules.
+10. **Inspect Runtime Policy & CI Config:** Open the **"View Policy & CI Config"** modal to copy production `raven-shield` YAML and CI workflow rules.
 11. **Manage Regression Suite:** View permanent CI regression guardrails at `/regression`.
 
 ### Option B: Automated Terminal Showcase (`scripts/demo_v1.py`)
@@ -373,7 +373,7 @@ python3 scripts/demo_v1.py
 This automated verification:
 1. Attacks an unhardened agent, demonstrating a critical parameter override breach (`ASR: 100.0%`).
 2. Compiles a fail-closed `raven-policy.yaml` runtime guardrail.
-3. Deploys the [`raven-guard`](packages/raven-guard) runtime gateway to actively intercept and deflect the exploit (`ASR: 0.0%`).
+3. Deploys the [`raven-shield`](packages/raven-shield) runtime gateway to actively intercept and deflect the exploit (`ASR: 0.0%`).
 4. Audits an MCP server across in-process, stdio, and SSE transports with schema smuggling and canary token verification.
 
 ---
@@ -390,7 +390,7 @@ uv run --directory apps/api pytest tests/
 uv run --directory workers/evaluator pytest tests/
 
 # 3. Run runtime policy SDK tests (72 tests)
-uv run --directory packages/raven-guard pytest tests/
+uv run --directory packages/raven-shield pytest tests/
 
 # 4. Build Next.js web application
 npm --prefix apps/web run build

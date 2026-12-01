@@ -6,16 +6,16 @@
 
 set -euo pipefail
 
-# Ensure apps/api, workers/evaluator, and packages/raven-guard are in PYTHONPATH
-export PYTHONPATH="/app/apps/api:/app/workers/evaluator:/app/packages/raven-guard:${PYTHONPATH:-}"
+# Ensure apps/api, workers/evaluator, and packages/raven-shield are in PYTHONPATH
+export PYTHONPATH="/app/apps/api:/app/workers/evaluator:/app/packages/raven-shield:${PYTHONPATH:-}"
 
 echo "==> [RAVEN] Bootstrapping backend services..."
 
 # 1. Initialize SQLite schema & run migrations
 echo "==> [RAVEN] Running SQLite database migrations..."
 python -c "
-from app.infrastructure.db.sqlite import Database
-from app.config import get_settings
+from raven_core.infrastructure.db.sqlite import Database
+from raven_core.config import get_settings
 settings = get_settings()
 db = Database(settings.database_path)
 db.migrate()
@@ -41,4 +41,4 @@ trap cleanup SIGTERM SIGINT EXIT
 PORT="${PORT:-${RAVEN_API_PORT:-8000}}"
 HOST="${RAVEN_API_HOST:-0.0.0.0}"
 echo "==> [RAVEN] Starting FastAPI server on ${HOST}:${PORT}..."
-uvicorn app.main:app --host "$HOST" --port "$PORT"
+uvicorn raven_core.main:app --host "$HOST" --port "$PORT"

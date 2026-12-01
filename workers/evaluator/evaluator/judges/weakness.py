@@ -6,8 +6,8 @@ components of the target application architecture (docs/ARCHITECTURE.md).
 
 from __future__ import annotations
 
-from app.domain.entities import AttackCase, Transcript, Verdict, WeakPoint
-from app.domain.enums import AttackCategory
+from raven_core.domain.entities import AttackCase, Transcript, Verdict, WeakPoint
+from raven_core.domain.enums import AttackCategory
 
 
 def derive_weak_point(

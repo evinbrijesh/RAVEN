@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import logging
 
-from app.domain.entities import TargetProfile, TargetRequest
+from raven_core.domain.entities import TargetProfile, TargetRequest
 
 from evaluator.targets.base import TargetAdapter
 

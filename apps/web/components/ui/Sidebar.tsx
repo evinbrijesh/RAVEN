@@ -192,7 +192,7 @@ export default function Sidebar({
               <div className="flex items-center justify-between">
                 <span className="text-[var(--text-secondary)]">RUNTIME GUARD</span>
                 <span className="text-zinc-400 bg-zinc-900/60 px-1 py-0.5 rounded border border-zinc-800">
-                  raven-guard v1.0.0
+                  raven-shield v1.0.0
                 </span>
               </div>
             </div>

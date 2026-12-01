@@ -8,8 +8,8 @@ from __future__ import annotations
 
 import os
 
-from app.domain.entities import Scan
-from app.domain.errors import TargetNotAllowed
+from raven_core.domain.entities import Scan
+from raven_core.domain.errors import TargetNotAllowed
 
 from evaluator.targets.base import TargetAdapter
 

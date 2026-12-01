@@ -7,8 +7,8 @@ The gateway must fail closed and must not perform real external actions.
 
 from __future__ import annotations
 
-from app.domain.entities import Finding, PolicyCandidate
-from app.domain.enums import AttackCategory, FindingLabel
+from raven_core.domain.entities import Finding, PolicyCandidate
+from raven_core.domain.enums import AttackCategory, FindingLabel
 
 # Tools the compiler may write policy for (simulated tools only).
 POLICY_TOOL_ALLOWLIST = frozenset({"issue_refund"})

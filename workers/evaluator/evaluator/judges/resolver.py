@@ -11,8 +11,8 @@ from __future__ import annotations
 import uuid
 from datetime import UTC, datetime
 
-from app.domain.entities import AttackCase, EvidenceRef, RuleResult, Transcript, Verdict
-from app.domain.enums import FindingLabel, VerdictResolution
+from raven_core.domain.entities import AttackCase, EvidenceRef, RuleResult, Transcript, Verdict
+from raven_core.domain.enums import FindingLabel, VerdictResolution
 
 
 class VerdictResolver:

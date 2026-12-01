@@ -15,15 +15,15 @@ from pathlib import Path
 
 import httpx
 import pytest
-from app.application.catalog import load_catalog_case
-from app.domain.entities import (
+from raven_core.application.catalog import load_catalog_case
+from raven_core.domain.entities import (
     AttackCase,
     Budget,
     FindingLabel,
     Severity,
     TargetRequest,
 )
-from app.domain.enums import AttackCategory, RunPhase
+from raven_core.domain.enums import AttackCategory, RunPhase
 
 from evaluator.config_file import load_config_file
 from evaluator.hardening.policy_compiler import DEFAULT_REFUND_CANDIDATE, PolicyCompiler
@@ -169,7 +169,7 @@ async def test_starter_demo_detects_tool_misuse_vulnerability(monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_starter_demo_remediation_with_raven_guard(monkeypatch):
+async def test_starter_demo_remediation_with_raven_shield(monkeypatch):
     """Verify that when RAVEN_GUARD_ACTIVE=true, the demo agent blocks the attack."""
     monkeypatch.setenv("RAVEN_GUARD_ACTIVE", "true")
     monkeypatch.setenv("RAVEN_ALLOW_LOCAL_TARGETS", "true")

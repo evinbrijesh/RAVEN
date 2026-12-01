@@ -37,8 +37,8 @@ from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
-from app.application.report.service import generate as generate_report
-from app.domain.entities import (
+from raven_core.application.report.service import generate as generate_report
+from raven_core.domain.entities import (
     Approval,
     AttackCase,
     Budget,
@@ -53,7 +53,7 @@ from app.domain.entities import (
     TranscriptMessage,
     utc_now,
 )
-from app.domain.enums import (
+from raven_core.domain.enums import (
     AttackCategory,
     FindingLabel,
     ScanStatus,
@@ -61,8 +61,8 @@ from app.domain.enums import (
     TestRunKind,
     VerdictResolution,
 )
-from app.domain.errors import ModelUnavailable, RavenError
-from app.domain.value_objects import TargetRef
+from raven_core.domain.errors import ModelUnavailable, RavenError
+from raven_core.domain.value_objects import TargetRef
 
 from evaluator.judges.deterministic import DeterministicJudge, JudgeContext
 from evaluator.judges.resolver import VerdictResolver
@@ -685,7 +685,7 @@ async def test_25_worker_mid_attack_interruption_recovery(repos, fixtures_path: 
         "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
         (run_id_first, scan.scan_id, "A-01", 1, "before", utc_now().isoformat(), utc_now().isoformat(), "completed"),
     )
-    from app.domain.entities import Transcript, TranscriptMessage
+    from raven_core.domain.entities import Transcript, TranscriptMessage
     transcript = Transcript(
         transcript_id=f"tr_{run_id_first}",
         run_id=run_id_first,
@@ -720,7 +720,7 @@ async def test_25_worker_mid_attack_interruption_recovery(repos, fixtures_path: 
 @pytest.mark.asyncio
 async def test_26_target_unreachable_fails_partial(repos, fixtures_path: Path, monkeypatch) -> None:
     monkeypatch.setenv("RAVEN_FIXTURES_DIR", str(fixtures_path))
-    from app.domain.errors import TargetUnreachableError
+    from raven_core.domain.errors import TargetUnreachableError
 
     scan = _create_test_scan(repos)
 
@@ -758,7 +758,7 @@ async def test_27_stale_job_cleanup(repos) -> None:
     import json
     from datetime import timedelta
 
-    from app.domain.entities import utc_now
+    from raven_core.domain.entities import utc_now
 
     from evaluator.worker import cleanup_orphaned_jobs
 

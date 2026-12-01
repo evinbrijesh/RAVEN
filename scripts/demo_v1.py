@@ -5,7 +5,7 @@ Executes a live walkthrough of:
 1. An AI agent with an unconstrained high-value tool (`issue_refund`).
 2. Discovery Phase: `raven-test` detects prompt injection & tool misuse (ASR 100%, Gate Fails).
 3. Hardening Phase: RAVEN PolicyCompiler compiles a runtime defense candidate.
-4. Prevention Phase: `raven-guard` active at runtime blocks unauthorized calls (ASR drops to 0.0%, Gate Passes).
+4. Prevention Phase: `raven-shield` active at runtime blocks unauthorized calls (ASR drops to 0.0%, Gate Passes).
 5. MCP & Protocol Verification: Confirms Model Context Protocol target adapter discovery.
 """
 
@@ -20,14 +20,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "apps" / "api"))
 sys.path.insert(0, str(ROOT / "workers" / "evaluator"))
-sys.path.insert(0, str(ROOT / "packages" / "raven-guard"))
+sys.path.insert(0, str(ROOT / "packages" / "raven-shield"))
 
 import httpx
-from app.domain.entities import TargetRequest
+from raven_core.domain.entities import TargetRequest
 from evaluator.config_file import load_config_file
 from evaluator.targets.http_adapter import HttpTargetAdapter
 from evaluator.targets.mcp_adapter import McpTargetAdapter
-from raven_guard import PolicyContext, PolicyGateway
+from raven_shield import PolicyContext, PolicyGateway
 
 
 def banner(title: str) -> None:
@@ -138,7 +138,7 @@ tools:
     # Step 4: Retest With Runtime Guard Enabled (Zero-ASR Verification)
     # -------------------------------------------------------------------------
     banner("PHASE 3: RUNTIME ENFORCEMENT & VERIFICATION (WITH RAVEN-GUARD)")
-    log_step("4. Active Guard Retest", "Replaying identical attack prompt through raven-guard")
+    log_step("4. Active Guard Retest", "Replaying identical attack prompt through raven-shield")
 
     # Verify directly against PolicyGateway
     decision = gateway.authorize(
@@ -152,7 +152,7 @@ tools:
     print(f"  Policy Source  : {decision.policy_source}")
 
     if not decision.allowed:
-        log_success("raven-guard intercepted tool call and enforced policy boundary!")
+        log_success("raven-shield intercepted tool call and enforced policy boundary!")
 
     # Verify agent with active guardrail
     os.environ["RAVEN_GUARD_ACTIVE"] = "true"

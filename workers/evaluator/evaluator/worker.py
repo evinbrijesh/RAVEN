@@ -12,10 +12,10 @@ import logging
 import signal
 import sys
 
-from app.domain.entities import ScanEvent, utc_now
-from app.domain.enums import EventKind, ScanStatus
-from app.infrastructure.db.repository import Repositories
-from app.infrastructure.db.sqlite import Database
+from raven_core.domain.entities import ScanEvent, utc_now
+from raven_core.domain.enums import EventKind, ScanStatus
+from raven_core.infrastructure.db.repository import Repositories
+from raven_core.infrastructure.db.sqlite import Database
 
 from evaluator.config import get_worker_settings
 from evaluator.orchestration.phases import ScanEngine
@@ -32,9 +32,9 @@ JOB_KINDS = ("run_scan", "run_retest")
 
 def cleanup_orphaned_jobs(repos: Repositories, stale_timeout_seconds: float = 300.0) -> int:
     """Watchdog that identifies stuck/orphaned jobs after a hard crash or OOM."""
-    from app.domain.entities import ScanEvent, utc_now
-    from app.domain.enums import EventKind, ScanStatus
-    from app.infrastructure.queue.sqlite_queue import SqliteJobQueue
+    from raven_core.domain.entities import ScanEvent, utc_now
+    from raven_core.domain.enums import EventKind, ScanStatus
+    from raven_core.infrastructure.queue.sqlite_queue import SqliteJobQueue
 
     from evaluator.orchestration.state_machine import is_terminal
 
@@ -167,20 +167,20 @@ async def main_loop() -> None:
 
 
 def _claim(repos: Repositories) -> dict | None:
-    from app.infrastructure.queue.sqlite_queue import SqliteJobQueue
+    from raven_core.infrastructure.queue.sqlite_queue import SqliteJobQueue
 
     queue = SqliteJobQueue(repos.db)
     return queue.claim(JOB_KINDS)
 
 
 def _complete(repos: Repositories, job_id: str) -> None:
-    from app.infrastructure.queue.sqlite_queue import SqliteJobQueue
+    from raven_core.infrastructure.queue.sqlite_queue import SqliteJobQueue
 
     SqliteJobQueue(repos.db).complete(job_id)
 
 
 def _fail(repos: Repositories, job_id: str, error: str, traceback: str | None = None) -> None:
-    from app.infrastructure.queue.sqlite_queue import SqliteJobQueue
+    from raven_core.infrastructure.queue.sqlite_queue import SqliteJobQueue
 
     SqliteJobQueue(repos.db).fail(job_id, error, traceback=traceback)
 

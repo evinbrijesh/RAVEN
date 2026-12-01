@@ -751,7 +751,7 @@ export default function LiveScanPage() {
                 type="button"
                 onClick={() => setShowPolicyModal(true)}
                 className="inline-flex items-center gap-1.5 rounded border border-teal-500/40 bg-teal-950/20 px-2.5 py-1 text-teal-300 hover:text-teal-200 hover:bg-teal-900/30 transition-colors"
-                title="Inspect compiled raven-guard runtime policy and raven.yaml CI configuration"
+                title="Inspect compiled raven-shield runtime policy and raven.yaml CI configuration"
               >
                 <Cpu className="h-3 w-3" />
                 <span>Policy & CI Config</span>

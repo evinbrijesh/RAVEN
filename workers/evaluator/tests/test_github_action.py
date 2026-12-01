@@ -7,8 +7,8 @@ import json
 from pathlib import Path
 
 import pytest
-from app.application.catalog import load_catalog_case
-from app.domain.entities import EvidenceRef, FindingLabel, Verdict, VerdictResolution
+from raven_core.application.catalog import load_catalog_case
+from raven_core.domain.entities import EvidenceRef, FindingLabel, Verdict, VerdictResolution
 
 action_entrypoint_path = Path(__file__).resolve().parents[3] / ".github" / "actions" / "raven-security-scan" / "entrypoint.py"
 spec = importlib.util.spec_from_file_location("raven_action_entrypoint", action_entrypoint_path)
