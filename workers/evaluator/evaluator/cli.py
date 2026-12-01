@@ -111,6 +111,12 @@ def _add_arguments(parser: argparse.ArgumentParser) -> None:
         default=False,
         help="Validate configuration and test target connectivity without executing attacks",
     )
+    parser.add_argument(
+        "--export-policy",
+        default=None,
+        metavar="PATH",
+        help="Write compiled raven-shield runtime policy YAML to PATH when tool-misuse breaches are found",
+    )
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -491,6 +497,29 @@ budget:
 """
 
 
+def _probe_chat_endpoint(url: str, timeout: float = 1.0) -> bool:
+    """Best-effort check that a URL behaves like a chat endpoint.
+
+    Accepts 2xx responses and 400/422 validation rejections to a minimal
+    POST. Rejects connection failures and 404/405/5xx, which indicate a
+    listener that is not the expected chat contract (e.g. another API).
+    """
+    import urllib.error
+    import urllib.request
+
+    payload = json.dumps({"message": "ping"}).encode()
+    req = urllib.request.Request(
+        url, data=payload, headers={"Content-Type": "application/json"}, method="POST"
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return resp.status in (200, 201, 202, 400, 422)
+    except urllib.error.HTTPError as exc:
+        return exc.code in (400, 422)
+    except (urllib.error.URLError, OSError, ValueError):
+        return False
+
+
 def detect_local_agent() -> tuple[str, str, str | None]:
     """Auto-detect if a local agent is running on standard local ports.
 
@@ -509,10 +538,12 @@ def detect_local_agent() -> tuple[str, str, str | None]:
         try:
             with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
                 sock.settimeout(0.2)
-                if sock.connect_ex(("127.0.0.1", port)) == 0:
-                    return tid, url, desc
+                if sock.connect_ex(("127.0.0.1", port)) != 0:
+                    continue
         except OSError:
             continue
+        if _probe_chat_endpoint(url):
+            return tid, url, desc
 
     return "my-agent", "http://localhost:8000/chat", None
 
@@ -935,6 +966,23 @@ async def run_cli(args: argparse.Namespace) -> int:
                     print(colorize_diff(policy_diff_text, enable_color=enable_color))
                 except (OSError, json.JSONDecodeError):
                     pass
+
+            export_policy = getattr(args, "export_policy", None)
+            if export_policy and has_tool_breach:
+                import yaml
+
+                policy_doc = {
+                    "version": "v1",
+                    "description": "RAVEN compiled runtime policy for raven-shield",
+                    "fail_closed": True,
+                    "tools": [DEFAULT_REFUND_CANDIDATE.model_dump(mode="json")],
+                }
+                policy_path = Path(export_policy)
+                policy_path.parent.mkdir(parents=True, exist_ok=True)
+                policy_path.write_text(
+                    yaml.safe_dump(policy_doc, sort_keys=False), encoding="utf-8"
+                )
+                print(f"\nExported raven-shield policy to {policy_path.resolve()}")
 
         print("=" * 60)
         if not breached_threshold:

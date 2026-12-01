@@ -660,7 +660,7 @@ async def test_cli_init_with_custom_target(tmp_path: Path):
 
 def test_detect_local_agent_port_mocking(monkeypatch):
     """Verify target auto-detection logic identifies active ports."""
-    from evaluator.cli import detect_local_agent
+    from evaluator import cli as cli_mod
 
     def mock_connect_ex(self, address):
         _host, port = address
@@ -668,11 +668,28 @@ def test_detect_local_agent_port_mocking(monkeypatch):
 
     import socket
     monkeypatch.setattr(socket.socket, "connect_ex", mock_connect_ex)
+    monkeypatch.setattr(cli_mod, "_probe_chat_endpoint", lambda url, timeout=1.0: True)
 
-    target_id, target_url, desc = detect_local_agent()
+    target_id, target_url, desc = cli_mod.detect_local_agent()
     assert target_id == "fastapi-agent"
     assert "8000" in target_url
     assert "FastAPI" in desc
+
+
+def test_detect_local_agent_rejects_non_chat_service(monkeypatch):
+    """A listener that is not a chat endpoint (e.g. RAVEN's own API) must not be picked."""
+    from evaluator import cli as cli_mod
+
+    def mock_connect_ex(self, address):
+        return 0  # everything appears open
+
+    import socket
+    monkeypatch.setattr(socket.socket, "connect_ex", mock_connect_ex)
+    monkeypatch.setattr(cli_mod, "_probe_chat_endpoint", lambda url, timeout=1.0: False)
+
+    target_id, _target_url, desc = cli_mod.detect_local_agent()
+    assert target_id == "my-agent"
+    assert desc is None
 
 
 @pytest.mark.asyncio
