@@ -1,6 +1,6 @@
 # 🛡️ raven-shield
 
-[![PyPI Version](https://img.shields.io/badge/pypi-v1.0.1-blue.svg?style=for-the-badge)](https://pypi.org/project/raven-shield/)
+[![PyPI Version](https://img.shields.io/badge/pypi-v1.0.2-blue.svg?style=for-the-badge)](https://pypi.org/project/raven-shield/)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-brightgreen.svg?style=for-the-badge)](https://www.python.org/)
 [![Zero Heavy Dependencies](https://img.shields.io/badge/dependencies-zero%20heavy-indigo.svg?style=for-the-badge)](pyproject.toml)
 [![Test Coverage](https://img.shields.io/badge/coverage-100%25-emerald.svg?style=for-the-badge)](https://github.com/evinbrijesh/RAVEN)
@@ -85,6 +85,33 @@ tools:
       customer_id: "user_id"
     on_violation: "deny_and_log"
 ```
+
+---
+
+## 👁️ Dry-Run (Shadow) Mode
+
+Roll out a new policy without blocking traffic. In dry-run, every decision is still evaluated and audited, but denials are converted into allowed calls marked `would_deny` so you can measure what enforcement *would* block before enabling it.
+
+Enable it per gateway or per policy document:
+
+```python
+gateway = PolicyGateway.from_yaml("raven-policy.yaml", dry_run=True)
+```
+
+```yaml
+version: "hardened-gateway-v1"
+dry_run: true
+fail_closed: true
+tools:
+  issue_refund:
+    # ...
+```
+
+A call that would be denied returns `allowed=True` with
+`reason="dry_run_would_deny:<original reason>"` and
+`metadata={"dry_run": True, "would_deny": True}`. Telemetry listeners and
+OpenTelemetry spans record the same violation events as enforce mode, so
+your audit trail shows exactly what would have been blocked.
 
 ---
 

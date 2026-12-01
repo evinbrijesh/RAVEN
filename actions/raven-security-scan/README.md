@@ -4,7 +4,7 @@ Continuous AI security regression testing and remediation assurance for LLM appl
 
 ## Quickstart
 
-Add `.github/workflows/raven-security.yml` to your repository:
+### From another repository (recommended)
 
 ```yaml
 name: "RAVEN AI Security Gate"
@@ -25,8 +25,14 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v4
 
+      # The action runs raven-test, so install it first
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install raven-test
+
       - name: Run RAVEN Security Scan
-        uses: ./actions/raven-security-scan
+        uses: evinbrijesh/RAVEN/actions/raven-security-scan@v1
         with:
           config-file: "raven.yaml"
           fail-on: "high"
@@ -39,6 +45,24 @@ jobs:
         uses: github/codeql-action/upload-sarif@v3
         with:
           sarif_file: "raven-results.sarif"
+```
+
+`@v1` tracks the latest v1.x release. Pin to a specific tag (e.g. `@v1.0.2`)
+for reproducible builds.
+
+### From inside this repository
+
+Use the local path instead:
+
+```yaml
+      - name: Run RAVEN Security Scan
+        uses: ./actions/raven-security-scan
+        with:
+          config-file: "raven.yaml"
+          fail-on: "high"
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          comment-on-pr: "true"
+          sarif-file: "raven-results.sarif"
 ```
 
 ## Features

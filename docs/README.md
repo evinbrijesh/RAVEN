@@ -30,12 +30,12 @@ All core build artifacts, v1.0 capabilities, and testing foundations have been i
 - Root `CLAUDE.md` reflecting monorepo structure, verification guidelines, and canonical contracts.
 - `.env.example` template for configuration with zero leaked secrets.
 - `LICENSE` (MIT) and `SECURITY.md` (vulnerability reporting and responsible AI use).
-- Automated test suites: **293+ passing tests** (93 in `apps/api`, 128 + 10 soak cycles in `workers/evaluator`, and 72 in `packages/raven-shield`).
+- Automated test suites: **310 passing tests** (97 in `apps/api`, 134 in `workers/evaluator`, and 79 in `packages/raven-shield`).
 - `packages/attack-catalog/` with 18 versioned attack cases (A-01 to A-18: Catalog v1 and v2) and 8 benign utility cases (B-01 to B-08).
 - `packages/contracts/` with JSON schemas for scans, findings, reports, and SARIF 2.1.0.
 - `packages/raven-shield/` fail-closed runtime policy gateway SDK with LangChain/LangGraph, FastAPI, and OpenTelemetry instrumentation.
 - `workers/evaluator/evaluator/cli.py` (`raven-test`) standalone CLI runner with SARIF 2.1.0 output, dry-run profiling, and Unicode Frontier Scorecards.
-- `.github/actions/raven-security-scan/` reusable composite GitHub Action for automated pull request security regression gates.
+- `actions/raven-security-scan/` reusable composite GitHub Action for automated pull request security regression gates (published packages: `raven-test`, `raven-shield`, `raven-core` on PyPI; releases via `scripts/release.sh`).
 - `workers/evaluator/evaluator/targets/mcp_adapter.py` Model Context Protocol adapter for stdio, in-process, and SSE transports.
 - `fixtures/shophelper/` with simulated customer support target, synthetic customers, and canary tokens.
 - Containerization: `infra/docker-compose.yml`, `infra/Dockerfile.api`, `infra/Dockerfile.worker`, `infra/Dockerfile.web`.

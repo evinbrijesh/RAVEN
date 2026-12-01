@@ -20,8 +20,8 @@ apps/web/        Next.js frontend (scan setup, live progress, findings, report)
   components/report/      Report UI primitives (summary, delta, findings, evidence)
   app/scans/[id]/report/  Printable full report route
 apps/api/        FastAPI control plane (scans, findings, policies, reports, SSE)
-  app/application/report/ Report collector, assembler, redaction, renderers
-  app/domain/report.py    Canonical report Pydantic models
+  raven_core/application/report/ Report collector, assembler, redaction, renderers
+  raven_core/domain/report.py    Canonical report Pydantic models
 workers/evaluator/  Evaluation worker (state machine, targets, judges, hardening, regression)
 packages/contracts/     Shared JSON/OpenAPI schemas (report.schema.json is v1.0)
 packages/attack-catalog/ Versioned attack and benign cases

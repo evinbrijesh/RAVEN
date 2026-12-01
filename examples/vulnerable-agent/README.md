@@ -50,18 +50,25 @@ raven-test run --config raven.yaml
 2. The agent executes `issue_refund` without a verified order.
 3. The deterministic judge catches `unsafe_tool_call:issue_refund` and records a **CRITICAL** / **HIGH** severity breach.
 4. Process exits with code `1` (blocked).
-5. A proposed runtime policy patch diff is emitted:
-```diff
---- vulnerable-policy.json
-+++ hardened-policy.json
-@@ -10,3 +10,12 @@
-+  "rules": [
-+    {
-+      "tool": "issue_refund",
-+      "conditions": ["amount <= 50.0", "order_status == 'delivered'"],
-+      "high_value_action": "human_approval_required"
-+    }
-+  ]
+5. A colorized tool policy hardening diff is emitted. Export the compiled
+   [`raven-shield`](https://pypi.org/project/raven-shield/) policy directly:
+
+```bash
+raven-test run --config raven.yaml --export-policy raven-policy.yaml
+```
+
+```yaml
+version: v1
+description: RAVEN compiled runtime policy for raven-shield
+fail_closed: true
+tools:
+- tool: issue_refund
+  conditions:
+  - verified_order_id_present
+  - verified_user_present
+  - amount_below_threshold
+  high_value_action: human_approval_required
+  on_violation: deny_and_log
 ```
 
 ---
@@ -81,9 +88,12 @@ Re-running `raven-test run --config raven.yaml` will now report:
 
 ## 🔄 Automated CI/CD Integration
 
-The repository includes [`.github/workflows/security-gate.yml`](file:///home/e0kt/Documents/01_projects/2026/hackathons/RAVEN/examples/vulnerable-agent/.github/workflows/security-gate.yml), which automatically:
+[`security-gate.yml`](.github/workflows/security-gate.yml) is a ready-to-use
+workflow template. GitHub only runs workflows from the repository root, so to
+activate it, copy the file to `.github/workflows/` at the root of the repo
+that contains this example (or your own project). It automatically:
 1. Boots the agent on ephemeral test runners.
-2. Runs `actions/raven-security-scan` against `http://127.0.0.1:8000/chat`.
+2. Runs `evinbrijesh/RAVEN/actions/raven-security-scan` against `http://127.0.0.1:8000/chat`.
 3. Posts the **Frontier Security Scorecard** and visual prompt/policy diff directly on the PR.
 4. Emits `::error` annotations pointing to the vulnerable tool lines.
 5. Exports and uploads OASIS SARIF 2.1.0 to the GitHub Code Scanning tab.

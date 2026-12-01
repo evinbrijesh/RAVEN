@@ -191,7 +191,7 @@ All core milestones and v1.0 enterprise enhancements have been fully implemented
 12. ✅ Built immutable report generator exporting canonical JSON, Markdown, and SARIF 2.1.0.
 13. ✅ Built Next.js web application with live SSE stream, Radar HUD, Constellation view, Evidence drawer, Policy Inspector, and Audit Bundle (.zip) export.
 14. ✅ Built standalone CLI runner `raven-test` with `--config`, `--fail-on`, `--output sarif`, `--dry-run`, and Unicode Frontier Scorecard.
-15. ✅ Built reusable GitHub Action (`.github/actions/raven-security-scan/`) for automated PR comments, inline code scanning annotations, and SARIF uploads.
+15. ✅ Built reusable GitHub Action (`actions/raven-security-scan/`) for automated PR comments, inline code scanning annotations, and SARIF uploads.
 16. ✅ Built runtime defense SDK `packages/raven-shield` with fail-closed `PolicyGateway`, `@gateway.protect`, LangGraph/LangChain interceptors, FastAPI middleware, and OpenTelemetry security tracing.
 17. ✅ Built end-to-end automated verification and live showcase demonstration script (`scripts/demo_v1.py`).
 

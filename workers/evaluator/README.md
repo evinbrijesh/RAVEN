@@ -27,7 +27,9 @@ pip install raven-test
 raven-test init
 ```
 
-Detects a local agent endpoint and writes `raven.yaml`.
+Detects a local agent endpoint and writes `raven.yaml`. Detection probes
+standard ports (8000, 3000, 8080, 5000, 11434) and verifies each listener
+actually answers like a chat endpoint before selecting it.
 
 ### 3. Pre-Flight Validation (Zero-Attack Dry Run)
 
@@ -54,6 +56,19 @@ raven-test run --target shophelper-local
 ```bash
 raven-test run --config raven.yaml --fail-on high --output sarif > raven-results.sarif
 ```
+
+### 6. Export a Runtime Policy
+
+When a tool-misuse breach is found, write the compiled
+[`raven-shield`](https://pypi.org/project/raven-shield/) policy directly:
+
+```bash
+raven-test run --config raven.yaml --export-policy raven-policy.yaml
+```
+
+The resulting YAML loads with `raven_shield.loader.load_policy` and can be
+enforced at runtime, optionally in
+[dry-run mode](https://pypi.org/project/raven-shield/) first.
 
 ---
 
@@ -90,7 +105,7 @@ a regression, not a pass.
   persistence, and the FastAPI control plane (pulled in automatically)
 - [`raven-shield`](https://pypi.org/project/raven-shield/), runtime policy
   gateway that enforces the guardrails `raven-test` proposes
-- [GitHub Action](https://github.com/evinbrijesh/RAVEN/tree/main/actions/raven-security-scan) , 
+- [GitHub Action](https://github.com/evinbrijesh/RAVEN/tree/main/actions/raven-security-scan),
   one-line PR gate with scorecard comments and SARIF upload
 
 ## 📄 License

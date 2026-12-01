@@ -1,6 +1,6 @@
-# Known Limitations — RAVEN v0.1.0-alpha.1
+# Known Limitations — RAVEN v1.0.2
 
-**Release Classification**: Self-Hosted Alpha / Developer Preview  
+**Release Classification**: Self-Hosted / Developer Preview  
 **Target Audience**: Security engineers, LLM application developers, and AI red-teamers deploying locally or in private VPCs.
 
 ### Capability Matrix
@@ -43,7 +43,7 @@
   - Token-derived project authorization (Bearer token / API key mapping to tenant project IDs).
   - Startup safeguard: Refuses network binding (`0.0.0.0`) in production/staging environments if authentication is disabled.
 - **Runtime Guardrails**:
-  - `raven-shield`: Python SDK middleware enforcing tool call schema validation, canary egress scrubbing, and rate limits.
+  - `raven-shield`: Python SDK middleware enforcing tool call schema validation, canary egress scrubbing, rate limits, and cross-field context claims. Supports dry-run (shadow) mode for observing violations before enforcing them.
 
 ---
 

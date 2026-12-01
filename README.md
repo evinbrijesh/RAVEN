@@ -3,9 +3,10 @@
 # 🦅 RAVEN
 ### Security Regression Testing & Guardrail Verification Engine for LLM Applications
 
-[![Tests](https://img.shields.io/badge/tests-293%2B%20passed-emerald?style=for-the-badge&logo=pytest)](https://github.com/evinbrijesh/RAVEN)
-[![PyPI - raven-test](https://img.shields.io/badge/PyPI-raven--test%20v1.0.0-blue?style=for-the-badge&logo=pypi)](https://pypi.org/project/raven-test/)
-[![PyPI - raven-shield](https://img.shields.io/badge/PyPI-raven--shield%20v1.0.0-indigo?style=for-the-badge&logo=pypi)](https://pypi.org/project/raven-shield/)
+[![Tests](https://img.shields.io/badge/tests-310%20passed-emerald?style=for-the-badge&logo=pytest)](https://github.com/evinbrijesh/RAVEN)
+[![PyPI - raven-test](https://img.shields.io/badge/PyPI-raven--test%20v1.0.2-blue?style=for-the-badge&logo=pypi)](https://pypi.org/project/raven-test/)
+[![PyPI - raven-shield](https://img.shields.io/badge/PyPI-raven--shield%20v1.0.2-indigo?style=for-the-badge&logo=pypi)](https://pypi.org/project/raven-shield/)
+[![PyPI - raven-core](https://img.shields.io/badge/PyPI-raven--core%20v1.0.2-teal?style=for-the-badge&logo=pypi)](https://pypi.org/project/raven-core/)
 [![SARIF 2.1.0](https://img.shields.io/badge/SARIF-2.1.0%20Compliant-purple?style=for-the-badge&logo=github)](https://github.com/oasis-tcs/sarif-spec)
 [![OWASP](https://img.shields.io/badge/OWASP-LLM%20Top%2010%20(2025)-orange?style=for-the-badge)](https://owasp.org/www-project-top-10-for-large-language-model-applications/)
 [![MITRE ATLAS](https://img.shields.io/badge/MITRE-ATLAS%20Mapped-red?style=for-the-badge)](https://atlas.mitre.org/)
@@ -167,6 +168,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # The action runs raven-test, so install it first
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install raven-test
+
       # 1-Line RAVEN Security Gate
       - name: Run RAVEN Security Scan
         uses: evinbrijesh/RAVEN/actions/raven-security-scan@v1
@@ -208,6 +215,9 @@ raven-test run --regression-only
 
 # 5. Export OASIS SARIF 2.1.0 for local security audits
 raven-test run --output sarif > raven-results.sarif
+
+# 6. Export a raven-shield runtime policy when tool-misuse breaches are found
+raven-test run --export-policy raven-policy.yaml
 ```
 
 The CLI renders an interactive **ASCII/Unicode Frontier Security Scorecard** and colorized diff proposals for detected breaches:
@@ -311,15 +321,12 @@ docker compose -f infra/docker-compose.yml up --build
 ```text
 RAVEN/
 ├── .github/
-│   ├── actions/raven-security-scan/ # Reusable composite GitHub Action for CI
 │   └── workflows/                   # Automated CI security & PR workflows
+├── actions/
+│   └── raven-security-scan/         # Reusable composite GitHub Action for CI
 ├── apps/
-│   ├── api/                         # FastAPI control plane
-│   │   ├── app/api/                 # Scans, findings, reports, projects, SSE, bundle export
-│   │   ├── app/application/         # Use cases (generate_report, approve_hardening)
-│   │   ├── app/domain/              # Entities, Enums, Value Objects
-│   │   ├── app/infrastructure/      # SQLite persistence, multi-tenant repos & queue
-│   │   └── app/security/            # SSRF validator, redaction pipeline, auth
+│   ├── api/                         # FastAPI control plane (published as raven-core)
+│   │   └── raven_core/              # API routers, report pipeline, domain, infra, security
 │   └── web/                         # Next.js 15 App Router dashboard
 │       ├── app/                     # Pages: /, /dashboard, /scans, /docs, /regression
 │       ├── components/findings/     # Findings table, Evidence drawer, Audit tab
@@ -380,16 +387,16 @@ This automated verification:
 
 ## 🧪 Testing & Verification
 
-RAVEN is thoroughly verified with **293+ automated tests** across API, worker, CLI, and runtime guard SDK:
+RAVEN is thoroughly verified with **310 automated tests** across API, worker, CLI, and runtime guard SDK:
 
 ```bash
-# 1. Run all backend API tests (93 tests)
+# 1. Run all backend API tests (97 tests)
 uv run --directory apps/api pytest tests/
 
-# 2. Run evaluator worker & CLI regression tests (128 tests + 10 soak cycles)
+# 2. Run evaluator worker & CLI regression tests (134 tests)
 uv run --directory workers/evaluator pytest tests/
 
-# 3. Run runtime policy SDK tests (72 tests)
+# 3. Run runtime policy SDK tests (79 tests)
 uv run --directory packages/raven-shield pytest tests/
 
 # 4. Build Next.js web application
