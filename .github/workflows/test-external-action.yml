@@ -1,0 +1,43 @@
+name: Test External Action Consumer
+
+# Simulates an external repo consuming the published action via
+# `uses: evinbrijesh/RAVEN/actions/raven-security-scan@v1.0.2`.
+
+on:
+  push:
+    branches: [ "test-action-e2e" ]
+  workflow_dispatch:
+
+jobs:
+  raven-scan:
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: write
+      pull-requests: write
+      contents: read
+    steps:
+      - name: Checkout consumer repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install raven-test
+        run: pip install raven-test
+
+      - name: Run RAVEN scan
+        id: raven
+        uses: evinbrijesh/RAVEN/actions/raven-security-scan@v1.0.2
+        with:
+          target: shophelper-local
+          max-cases: "3"
+        continue-on-error: true
+
+      - name: Upload SARIF
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: raven-results.sarif
+        continue-on-error: true
