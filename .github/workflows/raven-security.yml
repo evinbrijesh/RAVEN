@@ -38,11 +38,11 @@ jobs:
       - name: Run RAVEN Security Scan
         id: raven
         continue-on-error: true
-        uses: ./.github/actions/raven-security-scan
+        uses: ./actions/raven-security-scan
         with:
           target: shophelper-local
-          fail_on: high
-          sarif_file: raven-results.sarif
+          fail-on: high
+          sarif-file: raven-results.sarif
 
       - name: Upload SARIF report to GitHub Advanced Security
         if: always()

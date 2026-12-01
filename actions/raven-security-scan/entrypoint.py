@@ -16,9 +16,18 @@ import sys
 from pathlib import Path
 from typing import Any
 
-# Ensure apps/api and workers/evaluator are in sys.path
+# Ensure apps/api and workers/evaluator are in sys.path. Walk up from the
+# action directory so this works both for in-repo use (./actions/...) and
+# remote use (owner/repo/actions/...@ref), where GitHub lays out the full
+# repository checkout.
 ACTION_DIR = Path(__file__).resolve().parent
-REPO_ROOT = ACTION_DIR.parents[1]
+REPO_ROOT = None
+for parent in ACTION_DIR.parents:
+    if (parent / "apps" / "api").is_dir() and (parent / "workers" / "evaluator").is_dir():
+        REPO_ROOT = parent
+        break
+if REPO_ROOT is None:
+    REPO_ROOT = ACTION_DIR.parents[1]
 sys.path.insert(0, str(REPO_ROOT / "apps" / "api"))
 sys.path.insert(0, str(REPO_ROOT / "workers" / "evaluator"))
 

@@ -22,9 +22,9 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install Agent Dependencies
+      - name: Install Agent & RAVEN Dependencies
         run: |
-          pip install fastapi uvicorn httpx pydantic
+          pip install fastapi uvicorn httpx pydantic raven-test
 
       - name: Start Vulnerable Agent in Background
         run: |
@@ -34,7 +34,7 @@ jobs:
           curl --retry 5 --retry-connrefused http://127.0.0.1:8000/health
 
       - name: Run RAVEN Security Scan
-        uses: ./actions/raven-security-scan
+        uses: evinbrijesh/RAVEN/actions/raven-security-scan@v1
         with:
           config-file: "examples/vulnerable-agent/raven.yaml"
           target-url: "http://127.0.0.1:8000/chat"
