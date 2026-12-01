@@ -1,6 +1,6 @@
 [project]
 name = "raven-core"
-version = "1.0.1"
+version = "1.0.2"
 description = "RAVEN FastAPI control plane"
 readme = "README.md"
 license = "MIT"
