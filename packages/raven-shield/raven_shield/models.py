@@ -189,6 +189,7 @@ class PolicyDocument:
     version: str = "v1"
     description: str = ""
     fail_closed: bool = True
+    dry_run: bool = False
     tools: dict[str, ToolPolicy] = field(default_factory=dict)
 
     @classmethod
@@ -214,5 +215,6 @@ class PolicyDocument:
             version=str(data.get("version", "v1")),
             description=str(data.get("description", "")),
             fail_closed=bool(data.get("fail_closed", True)),
+            dry_run=bool(data.get("dry_run", False)),
             tools=tools,
         )

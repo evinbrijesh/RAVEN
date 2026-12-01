@@ -6,6 +6,7 @@ import json
 from unittest.mock import MagicMock, patch
 
 from opentelemetry.trace import StatusCode
+
 from raven_shield import PolicyGateway, SecurityContext
 from raven_shield.integrations.opentelemetry import (
     OpenTelemetrySecurityListener,

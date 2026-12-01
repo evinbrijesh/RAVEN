@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import pytest
+
 from raven_shield import PolicyGateway, SecurityContext
 
 

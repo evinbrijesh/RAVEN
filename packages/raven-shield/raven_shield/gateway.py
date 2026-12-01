@@ -39,8 +39,10 @@ class PolicyGateway:
         policy: str | Path | dict[str, Any] | PolicyDocument | None = None,
         fail_closed: bool = True,
         audit_log_size: int = 1000,
+        dry_run: bool = False,
     ) -> None:
         self.fail_closed = fail_closed
+        self.dry_run = dry_run
         self.audit_log_size = audit_log_size
         self._document: PolicyDocument = PolicyDocument(fail_closed=fail_closed)
         self.decisions: list[dict[str, Any]] = []
@@ -96,6 +98,7 @@ class PolicyGateway:
         doc = load_policy(source)
         self._document = doc
         self.fail_closed = doc.fail_closed
+        self.dry_run = self.dry_run or doc.dry_run
 
     def reload(self, force: bool = False) -> bool:
         """Reloads the policy document from the configured file path if modified.
@@ -180,9 +183,31 @@ class PolicyGateway:
     ) -> Decision:
         """Evaluates whether a tool call is authorized under the active policy.
 
+        In dry-run mode, denied calls are recorded as violations but the
+        returned decision allows execution so production traffic is not
+        broken while policies are being tuned.
+
         Returns:
             Decision: object with .allowed (bool), .reason (str), and violation details.
         """
+        decision = self._evaluate(tool, arguments, context)
+        if self.dry_run and not decision.allowed:
+            return Decision(
+                allowed=True,
+                reason=f"dry_run_would_deny:{decision.reason}",
+                tool=decision.tool,
+                policy_source=decision.policy_source,
+                violations=decision.violations,
+                metadata={**decision.metadata, "dry_run": True, "would_deny": True},
+            )
+        return decision
+
+    def _evaluate(
+        self,
+        tool: str,
+        arguments: dict[str, Any] | None = None,
+        context: SecurityContext | dict[str, Any] | None = None,
+    ) -> Decision:
         # Malformed arguments check
         if arguments is None:
             args: dict[str, Any] = {}

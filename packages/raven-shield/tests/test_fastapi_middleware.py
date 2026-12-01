@@ -8,6 +8,7 @@ import json
 import pytest
 from fastapi import FastAPI, Request
 from fastapi.testclient import TestClient
+
 from raven_shield import (
     PolicyGateway,
     SecurityContext,
